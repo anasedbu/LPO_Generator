@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LPO Generator — Al Sahlawi Aluminum</title>
+<style>
+:root{
+  --brand:#3B73B9;
+  --brand-dark:#2a558a;
+  --ink:#1a1a1a;
+  --muted:#6b7280;
+  --line:#d9d9d9;
+  --bg:#f5f7fb;
+  --row:#fafbfd;
+}
+*{box-sizing:border-box}
+body{
+  font-family:'Segoe UI',Tahoma,Arial,sans-serif;
+  margin:0;background:var(--bg);color:var(--ink);
+}
+.toolbar{
+  background:var(--brand);color:#fff;padding:10px 18px;
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  position:sticky;top:0;z-index:50;box-shadow:0 2px 6px rgba(0,0,0,.15);
+}
+.toolbar h1{font-size:16px;margin:0;flex:1;font-weight:600;letter-spacing:.3px}
+.toolbar button{
+  background:#fff;color:var(--brand-dark);border:none;
+  padding:7px 14px;border-radius:5px;font-size:13px;font-weight:600;
+  cursor:pointer;transition:.15s;
+}
+.toolbar button:hover{background:#e8effa}
+.toolbar button.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
+.toolbar button.ghost:hover{background:rgba(255,255,255,.15)}
+
+.page{
+  max-width:1100px;margin:18px auto;background:#fff;
+  padding:32px 40px;box-shadow:0 1px 4px rgba(0,0,0,.08);
+  border-radius:6px;
+}
+
+/* Letterhead */
+.letterhead{
+  display:flex;gap:20px;align-items:center;
+  border-bottom:3px solid var(--brand);padding-bottom:14px;margin-bottom:18px;
+}
+.letterhead .logo{
+  width:110px;height:110px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  border:2px dashed var(--brand);border-radius:6px;
+  color:var(--brand);font-size:11px;text-align:center;
+  background:#f0f5fc;overflow:hidden;
+}
+.letterhead .logo img{max-width:100%;max-height:100%;object-fit:contain}
+.letterhead .co-info{flex:1}
+.letterhead .co-name{
+  font-size:20px;font-weight:700;color:var(--brand-dark);
+  letter-spacing:.5px;margin-bottom:2px;
+}
+.letterhead .co-trn{font-size:11px;color:var(--muted);margin-bottom:6px}
+.letterhead .co-line{font-size:11.5px;line-height:1.5;color:#333}
+
+/* LPO title */
+.lpo-title{
+  text-align:center;font-size:22px;font-weight:700;
+  color:var(--brand-dark);letter-spacing:3px;margin:14px 0 18px;
+}
+
+/* Meta grid */
+.meta{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;
+  font-size:12.5px;margin-bottom:16px;
+}
+.meta .row{display:flex;align-items:center;gap:8px}
+.meta label{font-weight:600;color:#444;min-width:88px}
+.meta input{
+  flex:1;padding:5px 8px;border:1px solid var(--line);
+  border-radius:4px;font-size:12.5px;font-family:inherit;
+}
+.meta input[readonly]{background:#f4f6fa;color:#444}
+
+/* Supplier box */
+.supplier{
+  background:#f8fafd;border-left:4px solid var(--brand);
+  padding:10px 14px;margin-bottom:14px;font-size:12.5px;
+}
+.supplier .messrs{font-weight:700;font-size:13.5px;margin-bottom:4px}
+.supplier input{
+  border:none;background:transparent;font-size:inherit;
+  font-family:inherit;color:inherit;font-weight:inherit;
+  padding:1px 3px;width:auto;min-width:120px;
+}
+.supplier input:focus{background:#fff;outline:1px solid var(--brand);border-radius:2px}
+.supplier .messrs input{font-weight:700;font-size:13.5px;width:100%}
+.supplier-controls{
+  display:flex;gap:8px;align-items:center;margin-bottom:8px;
+  padding-bottom:8px;border-bottom:1px dashed #c8d4e6;
+}
+.supplier-controls label{font-weight:600;color:#444;font-size:12px}
+.supplier-controls select{
+  flex:1;padding:4px 8px;border:1px solid var(--line);border-radius:4px;
+  font-size:12.5px;font-family:inherit;background:#fff;
+}
+.supplier-controls button{
+  background:#fff;color:var(--brand-dark);border:1px solid var(--brand);
+  padding:4px 10px;border-radius:4px;cursor:pointer;font-size:11.5px;font-weight:600;
+}
+.supplier-controls button:hover{background:var(--brand);color:#fff}
+.supplier-manage{
+  display:none;margin-top:8px;padding:8px;background:#fff;
+  border:1px solid #c8d4e6;border-radius:4px;
+}
+.supplier-manage.open{display:block}
+.supplier-manage table{width:100%;font-size:11.5px;border-collapse:collapse}
+.supplier-manage th{
+  background:#eaf0f9;color:var(--brand-dark);text-align:left;
+  padding:5px 7px;border-bottom:1px solid #c8d4e6;font-weight:600;
+}
+.supplier-manage td{padding:4px 7px;border-bottom:1px solid #f0f0f0}
+.supplier-manage .rm{
+  background:none;border:none;color:#c0392b;cursor:pointer;
+  font-size:14px;font-weight:bold;padding:0 4px;
+}
+.supplier-manage .rm:hover{color:#fff;background:#c0392b;border-radius:3px}
+
+.greeting{margin:14px 0 6px;font-size:13px}
+.intro{font-size:13px;margin-bottom:12px}
+
+/* Items table */
+table.items{
+  width:100%;border-collapse:collapse;font-size:11.5px;
+  margin-bottom:10px;
+}
+table.items th{
+  background:var(--brand);color:#fff;
+  padding:7px 5px;text-align:center;font-weight:600;
+  border:1px solid var(--brand-dark);font-size:11px;
+}
+table.items td{
+  border:1px solid var(--line);padding:3px;text-align:center;
+  background:#fff;
+}
+table.items tbody tr:nth-child(even) td{background:var(--row)}
+table.items input,table.items select{
+  width:100%;border:none;background:transparent;
+  padding:4px 5px;font-size:11.5px;text-align:center;
+  font-family:inherit;
+}
+table.items input:focus,table.items select:focus{
+  outline:1px solid var(--brand);background:#fff;
+}
+table.items td.desc input{text-align:left}
+table.items .sn{width:34px;font-weight:600;color:#555}
+table.items .qty input,table.items .len input,table.items .wt input{
+  text-align:right;padding-right:8px;
+}
+table.items .total-wt{font-weight:600;color:var(--brand-dark);background:#f0f5fc !important}
+table.items .actions{width:28px}
+table.items .del-btn{
+  background:#eee;border:none;width:20px;height:20px;
+  border-radius:3px;cursor:pointer;color:#888;font-weight:bold;
+  line-height:1;padding:0;
+}
+table.items .del-btn:hover{background:#d33;color:#fff}
+table.items tfoot td{
+  background:#eaf0f9 !important;font-weight:700;
+  padding:8px 5px;font-size:12px;color:var(--brand-dark);
+}
+
+/* Profile autocomplete dropdown */
+.section-cell{position:relative}
+.dropdown{
+  position:absolute;top:100%;left:0;right:0;z-index:30;
+  background:#fff;border:1px solid var(--brand);border-top:none;
+  max-height:240px;overflow-y:auto;text-align:left;
+  box-shadow:0 4px 10px rgba(0,0,0,.12);
+  display:none;
+}
+.dropdown.open{display:block}
+.dropdown .item{
+  padding:5px 10px;cursor:pointer;font-size:11px;
+  border-bottom:1px solid #f0f0f0;
+}
+.dropdown .item:hover,.dropdown .item.active{background:#eaf0f9}
+.dropdown .item .no{font-weight:700;color:var(--brand-dark);margin-right:8px}
+.dropdown .item .cat{color:#888;font-size:10px}
+.dropdown .empty{padding:8px 10px;color:#999;font-style:italic;font-size:11px}
+
+/* Add row button */
+.add-row-btn{
+  background:var(--brand);color:#fff;border:none;
+  padding:7px 16px;border-radius:4px;cursor:pointer;
+  font-size:12px;font-weight:600;margin-top:4px;
+}
+.add-row-btn:hover{background:var(--brand-dark)}
+
+/* Footer notes */
+.notes{
+  margin-top:24px;font-size:11.5px;color:#444;
+  border-top:1px solid var(--line);padding-top:12px;
+}
+.notes textarea{
+  width:100%;border:1px solid var(--line);border-radius:4px;
+  padding:6px 8px;font-family:inherit;font-size:11.5px;
+  min-height:50px;resize:vertical;
+}
+.signature{
+  display:flex;justify-content:space-between;margin-top:30px;
+  font-size:12px;
+}
+.signature div{text-align:center}
+.signature .sig-line{
+  border-top:1px solid #333;margin-top:50px;padding-top:4px;
+  min-width:180px;color:#555;
+}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:6px;
+  font-size:13px;z-index:100;opacity:0;transition:.25s;
+  pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
+.toast.show{opacity:1}
+
+/* Admin panel */
+.admin-toggle{
+  margin:30px 0 0;text-align:right;
+}
+.admin-toggle button{
+  background:transparent;color:#999;border:1px solid #ddd;
+  padding:4px 10px;font-size:11px;border-radius:3px;cursor:pointer;
+}
+.admin-toggle button:hover{color:var(--brand);border-color:var(--brand)}
+.admin-panel{
+  display:none;margin-top:18px;border:2px solid var(--brand);
+  border-radius:6px;padding:18px;background:#fafcff;
+}
+.admin-panel.open{display:block}
+.admin-panel h2{
+  margin:0 0 12px;color:var(--brand-dark);font-size:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.admin-panel h2 .lock{font-size:13px;color:#888;font-weight:normal}
+.admin-panel h3{
+  font-size:13px;color:#444;margin:16px 0 6px;
+  border-bottom:1px solid #e0e6ed;padding-bottom:4px;
+}
+.admin-grid{
+  display:grid;grid-template-columns:repeat(4,1fr) auto;gap:8px;
+  align-items:end;font-size:12px;
+}
+.admin-grid label{display:block;font-weight:600;color:#555;font-size:11px;margin-bottom:2px}
+.admin-grid input,.admin-grid select{
+  width:100%;padding:5px 7px;border:1px solid var(--line);
+  border-radius:4px;font-size:12px;font-family:inherit;
+}
+.admin-grid button{
+  background:var(--brand);color:#fff;border:none;padding:6px 14px;
+  border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;height:30px;
+}
+.admin-grid button:hover{background:var(--brand-dark)}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.admin-actions button{
+  background:#fff;color:var(--brand-dark);border:1px solid var(--brand);
+  padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;
+}
+.admin-actions button:hover{background:var(--brand);color:#fff}
+.admin-actions button.danger{color:#c0392b;border-color:#c0392b}
+.admin-actions button.danger:hover{background:#c0392b;color:#fff}
+.admin-list{
+  margin-top:10px;max-height:200px;overflow-y:auto;
+  border:1px solid #e0e6ed;border-radius:4px;background:#fff;
+}
+.admin-list table{width:100%;border-collapse:collapse;font-size:11.5px}
+.admin-list th{
+  background:#eaf0f9;color:var(--brand-dark);padding:5px 8px;
+  text-align:left;position:sticky;top:0;border-bottom:1px solid #c8d4e6;
+}
+.admin-list td{padding:4px 8px;border-bottom:1px solid #f0f0f0}
+.admin-list .rm{
+  background:none;border:none;color:#c0392b;cursor:pointer;
+  font-size:14px;font-weight:bold;padding:0 4px;
+}
+.admin-list .rm:hover{color:#fff;background:#c0392b;border-radius:3px}
+.admin-empty{padding:14px;text-align:center;color:#999;font-style:italic;font-size:12px}
+.admin-note{font-size:11px;color:#777;margin-top:4px;font-style:italic}
+.csv-drop{
+  border:2px dashed #c0d0e8;border-radius:5px;padding:14px;text-align:center;
+  background:#fff;cursor:pointer;transition:.15s;font-size:12px;color:#555;
+}
+.csv-drop:hover,.csv-drop.dragging{background:#eaf0f9;border-color:var(--brand)}
+.csv-drop input{display:none}
+
+/* Staging table for bulk profile entry */
+.staging-table{
+  width:100%;border-collapse:collapse;background:#fff;
+  border:1px solid #c8d4e6;border-radius:4px;overflow:hidden;
+  font-size:12px;
+}
+.staging-table th{
+  background:#eaf0f9;color:var(--brand-dark);font-weight:600;
+  padding:6px 8px;text-align:left;font-size:11.5px;border-bottom:1px solid #c8d4e6;
+}
+.staging-table td{padding:2px;border-bottom:1px solid #f0f0f0}
+.staging-table input{
+  width:100%;border:none;background:transparent;padding:5px 7px;
+  font-size:12px;font-family:inherit;
+}
+.staging-table input:focus{outline:1px solid var(--brand);background:#fafcff}
+.staging-table .rm{
+  background:none;border:none;color:#c0392b;cursor:pointer;
+  font-size:16px;font-weight:bold;padding:0 6px;
+}
+.staging-table .rm:hover{color:#fff;background:#c0392b;border-radius:3px}
+.staging-hint{font-size:11px;color:#888;font-weight:normal;margin-left:6px}
+
+/* Print styles */
+@media screen{
+  .print-only-text{display:none}
+}
+@media print{
+  body{background:#fff}
+  .toolbar,.add-row-btn,.del-btn,.actions,.dropdown,
+  .admin-toggle,.admin-panel,
+  .supplier-controls,.supplier-manage{display:none !important}
+
+  @page{size:A4 portrait;margin:8mm}
+  .page{margin:0;padding:4mm;box-shadow:none;max-width:100%;border-radius:0}
+
+  /* Compact letterhead */
+  .letterhead{padding-bottom:6px;margin-bottom:8px}
+  .letterhead .co-name{font-size:14pt}
+  .letterhead .co-trn{font-size:7.5pt}
+  .letterhead .co-line{font-size:8pt;line-height:1.35}
+  .letterhead .logo{width:75px;height:75px}
+
+  .lpo-title{font-size:13pt;margin:6px 0 8px;letter-spacing:2px}
+
+  .meta{font-size:9pt;gap:4px 20px;margin-bottom:8px}
+  .meta input{padding:2px 5px;font-size:9pt}
+
+  .supplier{padding:6px 10px;margin-bottom:10px;font-size:9pt}
+  .supplier .messrs{font-size:10pt}
+
+  .greeting,.intro{font-size:9pt;margin:6px 0}
+
+  /* Items table — tight portrait fit */
+  table.items{
+    font-size:7.5pt;
+    table-layout:fixed;
+    width:100%;
+    border-collapse:collapse;
+  }
+  table.items th{
+    font-size:7pt;
+    padding:3px 2px;
+    line-height:1.2;
+    font-weight:600;
+  }
+  table.items td{
+    padding:3px 3px;
+    vertical-align:top;
+    word-wrap:break-word;
+    overflow-wrap:break-word;
+    white-space:normal;
+    line-height:1.25;
+  }
+
+  /* Explicit column widths (10 visible columns; Actions is hidden) */
+  table.items th:nth-child(1),table.items td:nth-child(1){width:4%}    /* S.N */
+  table.items th:nth-child(2),table.items td:nth-child(2){width:10%}   /* Section No. */
+  table.items th:nth-child(3),table.items td:nth-child(3){width:24%}   /* Description */
+  table.items th:nth-child(4),table.items td:nth-child(4){width:6%}    /* Temper */
+  table.items th:nth-child(5),table.items td:nth-child(5){width:7%}    /* Alloy */
+  table.items th:nth-child(6),table.items td:nth-child(6){width:14%}   /* Finish */
+  table.items th:nth-child(7),table.items td:nth-child(7){width:8%}    /* Cut Length */
+  table.items th:nth-child(8),table.items td:nth-child(8){width:9%}    /* Est. Wt/Mtr */
+  table.items th:nth-child(9),table.items td:nth-child(9){width:8%}    /* Quantity */
+  table.items th:nth-child(10),table.items td:nth-child(10){width:10%} /* Total Wt */
+
+  /* Hide raw inputs/selects, show plain wrap-able text instead */
+  table.items input,table.items select{display:none !important}
+  .print-only-text{
+    display:block;
+    font-size:7.5pt;
+    line-height:1.25;
+    word-wrap:break-word;
+    overflow-wrap:break-word;
+    white-space:normal;
+    text-align:center;
+    color:#000;
+  }
+  table.items td.desc .print-only-text{text-align:left}
+  table.items td.len .print-only-text,
+  table.items td.wt .print-only-text,
+  table.items td.qty .print-only-text{text-align:right;padding-right:3px}
+
+  /* Hide empty staged rows */
+  table.items tbody tr.empty-row{display:none}
+
+  /* Totals + footer */
+  table.items tfoot td{font-size:8pt;padding:5px 4px}
+  .notes{font-size:8.5pt;margin-top:12px;padding-top:8px}
+  .notes textarea{font-size:8.5pt;border:none;padding:0;min-height:auto;resize:none}
+  .signature{font-size:9pt;margin-top:18px}
+  .signature .sig-line{margin-top:35px;min-width:140px}
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <h1>LPO Generator</h1>
+  <button id="btnNew" class="ghost">+ New LPO</button>
+  <button id="btnCSV">Copy as CSV</button>
+  <button id="btnPDF">Print / Save PDF</button>
+  <button id="btnShare">Share</button>
+</div>
+
+<div class="page" id="lpoPage">
+
+  <!-- Letterhead -->
+  <div class="letterhead">
+    <div class="logo">
+      <img id="logoImg" src="logo.png" alt="" onerror="this.style.display='none';this.parentElement.textContent='Add logo.png in same folder'">
+    </div>
+    <div class="co-info">
+      <div class="co-name">AL SAHLAWI BLDG. METAL CONST. IND. FACTORY LLC</div>
+      <div class="co-trn">TRN: 100353933300003</div>
+      <div class="co-line">
+        Tel (Off): +971-6-5386817 &nbsp;|&nbsp; Mob: +971 56 4991262 &nbsp;|&nbsp; Mob: +971 50 6263517<br>
+        Email: Info@sahlawialuminum.com &nbsp;|&nbsp; Web: www.sahlawialuminum.com<br>
+        P.O. Box: 80079, Opp. Etisalat Office, Emirates Industrial City, Sajaa, Sharjah — U.A.E.
+      </div>
+    </div>
+  </div>
+
+  <div class="lpo-title">LOCAL PURCHASE ORDER</div>
+
+  <!-- Meta -->
+  <div class="meta">
+    <div class="row">
+      <label>Doc. Ref #:</label>
+      <input id="docRef" type="text">
+    </div>
+    <div class="row">
+      <label>Date:</label>
+      <input id="docDate" type="text">
+    </div>
+  </div>
+
+  <!-- Supplier -->
+  <div class="supplier">
+    <div class="supplier-controls">
+      <label>Supplier:</label>
+      <select id="supplierPicker"></select>
+      <button id="btnSaveSupplier" title="Save the fields below as a new supplier">+ Save as New</button>
+      <button id="btnManageSuppliers" title="View / delete saved suppliers">Manage</button>
+    </div>
+    <div class="supplier-manage" id="supplierManage"></div>
+    <div class="messrs">Messrs: <input id="sup_name" value=""></div>
+    <div>Contact Person: <input id="sup_contact" value="" style="width:180px"></div>
+    <div>Contact Number: <input id="sup_phone" value="" style="width:140px"></div>
+    <div>Email: <input id="sup_email" value="" style="width:200px"></div>
+  </div>
+
+  <div class="greeting">Dear Sir,</div>
+  <div class="intro">Please supply the following goods against its value:</div>
+
+  <!-- Items -->
+  <table class="items" id="itemsTable">
+    <thead>
+      <tr>
+        <th class="sn">S.N</th>
+        <th style="min-width:120px">Section No.</th>
+        <th style="min-width:140px">Description</th>
+        <th>Temper</th>
+        <th>Alloy</th>
+        <th>Finish</th>
+        <th>Cut Length (M)</th>
+        <th>Est. Wt/Mtr (kg)</th>
+        <th>Quantity (pcs)</th>
+        <th>Total Wt (kg)</th>
+        <th class="actions"></th>
+      </tr>
+    </thead>
+    <tbody id="itemsBody"></tbody>
+    <tfoot>
+      <tr>
+        <td colspan="9" style="text-align:right">TOTAL ESTIMATED WEIGHT (KG):</td>
+        <td id="grandTotal" style="text-align:right;padding-right:8px">0.000</td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <button class="add-row-btn" id="addRowBtn">+ Add Row</button>
+
+  <!-- Notes -->
+  <div class="notes">
+    <div style="font-weight:600;margin-bottom:4px">Remarks / Special Instructions:</div>
+    <textarea id="remarks" placeholder="e.g. Delivery within 2 weeks, mill finish unless specified, etc."></textarea>
+  </div>
+
+  <div class="signature">
+    <div><div class="sig-line">Prepared By</div></div>
+    <div><div class="sig-line">Authorized Signatory</div></div>
+  </div>
+
+  <!-- Admin section (hidden from print, password-gated) -->
+  <div class="admin-toggle">
+    <button id="btnAdmin">Admin</button>
+  </div>
+
+  <div class="admin-panel" id="adminPanel">
+    <h2>Profile Database Manager <span class="lock" id="adminLockState">🔓 Unlocked</span></h2>
+
+    <h3>Add New Profiles <span class="staging-hint">— fill any number of rows, then Save All</span></h3>
+    <table class="staging-table">
+      <thead>
+        <tr>
+          <th style="width:18%">Section No.</th>
+          <th style="width:20%">Category</th>
+          <th style="width:42%">Description</th>
+          <th style="width:14%">Wt (kg/m)</th>
+          <th style="width:6%"></th>
+        </tr>
+      </thead>
+      <tbody id="stagingBody"></tbody>
+    </table>
+    <datalist id="catList">
+      <option value="Flat Bar"><option value="Square Bar"><option value="Round Bar">
+      <option value="Equal Angle"><option value="Unequal Angle"><option value="T-Plain"><option value="T-Railing">
+      <option value="U-Channel"><option value="I-Beam"><option value="Round Tube"><option value="Square Tube">
+      <option value="Rect. Tube"><option value="Custom">
+    </datalist>
+    <div class="admin-actions" style="margin-top:8px">
+      <button id="btnAddStagingRow">+ Add Another Row</button>
+      <button id="btnSaveStaging" style="background:var(--brand);color:#fff;border-color:var(--brand)">Save All to Database</button>
+      <button id="btnClearStaging">Clear Staging</button>
+    </div>
+
+    <h3>Bulk Import from CSV</h3>
+    <label class="csv-drop" id="csvDrop">
+      <input type="file" id="csvFile" accept=".csv,text/csv">
+      <strong>Click to choose a CSV file</strong> or drag &amp; drop here<br>
+      <span style="color:#888">Expected columns: <code>section_no, category, description, weight_kg_per_m</code> (header row optional)</span>
+    </label>
+    <div class="admin-note">Tip: open your AREXCO or other supplier PDF in Excel/Numbers, save the table as CSV, and drop it here.</div>
+
+    <h3>Custom Profiles Added <span id="customCount" style="color:#888;font-weight:normal;font-size:12px"></span></h3>
+    <div class="admin-list" id="customList"></div>
+
+    <h3>Backup &amp; Settings</h3>
+    <div class="admin-actions">
+      <button id="btnExport">Export Custom Profiles (JSON)</button>
+      <button id="btnImport">Import JSON Backup</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+      <button id="btnChangePw">Change Password</button>
+      <button id="btnLock">Lock Panel</button>
+      <button id="btnClearAll" class="danger">Delete All Custom Profiles</button>
+    </div>
+    <div class="admin-note">Custom profiles are saved on this browser only. Use Export to back them up or move to another device.</div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ PROFILE DATABASE — Arabian Extrusions Factory ============ */
+const PROFILES = [
+/* FLAT BAR */
+{no:"70015",cat:"Flat Bar",desc:"Flat Bar 12 x 3mm",wt:0.098},
+{no:"70133",cat:"Flat Bar",desc:"Flat Bar 15 x 8mm",wt:0.324},
+{no:"70014",cat:"Flat Bar",desc:"Flat Bar 16 x 3mm",wt:0.130},
+{no:"70016",cat:"Flat Bar",desc:"Flat Bar 16 x 9.5mm",wt:0.410},
+{no:"70058",cat:"Flat Bar",desc:"Flat Bar 16.5 x 3mm",wt:0.134},
+{no:"70098",cat:"Flat Bar",desc:"Flat Bar 18 x 12mm",wt:0.583},
+{no:"70137",cat:"Flat Bar",desc:"Flat Bar 18.7 x 16.2mm",wt:0.818},
+{no:"70019",cat:"Flat Bar",desc:"Flat Bar 19 x 2mm",wt:0.103},
+{no:"70021",cat:"Flat Bar",desc:"Flat Bar 19 x 3mm",wt:0.154},
+{no:"70020",cat:"Flat Bar",desc:"Flat Bar 19 x 6mm",wt:0.308},
+{no:"70007",cat:"Flat Bar",desc:"Flat Bar 20 x 2mm",wt:0.110},
+{no:"70022",cat:"Flat Bar",desc:"Flat Bar 20 x 3mm",wt:0.162},
+{no:"70141",cat:"Flat Bar",desc:"Flat Bar 20 x 4mm",wt:0.216},
+{no:"70023",cat:"Flat Bar",desc:"Flat Bar 20 x 5mm",wt:0.270},
+{no:"70127",cat:"Flat Bar",desc:"Flat Bar 20 x 9mm",wt:0.486},
+{no:"70025",cat:"Flat Bar",desc:"Flat Bar 25 x 1.5mm",wt:0.101},
+{no:"70027",cat:"Flat Bar",desc:"Flat Bar 25 x 2mm",wt:0.135},
+{no:"70029",cat:"Flat Bar",desc:"Flat Bar 25 x 3mm",wt:0.203},
+{no:"70049",cat:"Flat Bar",desc:"Flat Bar 25 x 4mm",wt:0.270},
+{no:"70024",cat:"Flat Bar",desc:"Flat Bar 25 x 5mm",wt:0.338},
+{no:"70026",cat:"Flat Bar",desc:"Flat Bar 25 x 6mm",wt:0.405},
+{no:"70113",cat:"Flat Bar",desc:"Flat Bar 25 x 8mm",wt:0.540},
+{no:"70091",cat:"Flat Bar",desc:"Flat Bar 25 x 10mm",wt:0.675},
+{no:"70090",cat:"Flat Bar",desc:"Flat Bar 25 x 12mm",wt:0.810},
+{no:"70093",cat:"Flat Bar",desc:"Flat Bar 25 x 15mm",wt:1.013},
+{no:"70000",cat:"Flat Bar",desc:"Flat Bar 27 x 4mm",wt:0.292},
+{no:"70136",cat:"Flat Bar",desc:"Flat Bar 27.3 x 12mm",wt:0.885},
+{no:"70059",cat:"Flat Bar",desc:"Flat Bar 30 x 2mm",wt:0.162},
+{no:"70105",cat:"Flat Bar",desc:"Flat Bar 30 x 3mm",wt:0.243},
+{no:"70094",cat:"Flat Bar",desc:"Flat Bar 30 x 4mm",wt:0.324},
+{no:"70028",cat:"Flat Bar",desc:"Flat Bar 30 x 5mm",wt:0.405},
+{no:"70005",cat:"Flat Bar",desc:"Flat Bar 30 x 10mm",wt:0.810},
+{no:"70031",cat:"Flat Bar",desc:"Flat Bar 30 x 15mm",wt:1.215},
+{no:"70088",cat:"Flat Bar",desc:"Flat Bar 30 x 20mm",wt:1.620},
+{no:"70030",cat:"Flat Bar",desc:"Flat Bar 32 x 2mm",wt:0.173},
+{no:"70084",cat:"Flat Bar",desc:"Flat Bar 32 x 4mm",wt:0.346},
+{no:"70034",cat:"Flat Bar",desc:"Flat Bar 38 x 2mm",wt:0.205},
+{no:"70036",cat:"Flat Bar",desc:"Flat Bar 38 x 3mm",wt:0.308},
+{no:"70050",cat:"Flat Bar",desc:"Flat Bar 38 x 4mm",wt:0.411},
+{no:"70051",cat:"Flat Bar",desc:"Flat Bar 38 x 5mm",wt:0.513},
+{no:"70052",cat:"Flat Bar",desc:"Flat Bar 38 x 6mm",wt:0.616},
+{no:"70096",cat:"Flat Bar",desc:"Flat Bar 40 x 2mm",wt:0.216},
+{no:"70081",cat:"Flat Bar",desc:"Flat Bar 40 x 2.85mm",wt:0.308},
+{no:"70033",cat:"Flat Bar",desc:"Flat Bar 40 x 3mm",wt:0.324},
+{no:"70064",cat:"Flat Bar",desc:"Flat Bar 40 x 4mm",wt:0.432},
+{no:"70109",cat:"Flat Bar",desc:"Flat Bar 40 x 5mm",wt:0.540},
+{no:"70001",cat:"Flat Bar",desc:"Flat Bar 40 x 6mm",wt:0.648},
+{no:"70006",cat:"Flat Bar",desc:"Flat Bar 40 x 8mm",wt:0.864},
+{no:"70039",cat:"Flat Bar",desc:"Flat Bar 40 x 10mm",wt:1.080},
+{no:"70056",cat:"Flat Bar",desc:"Flat Bar 40 x 12mm",wt:1.296},
+{no:"70037",cat:"Flat Bar",desc:"Flat Bar 40 x 20mm",wt:2.160},
+{no:"70089",cat:"Flat Bar",desc:"Flat Bar 40 x 30mm",wt:3.240},
+{no:"70103",cat:"Flat Bar",desc:"Flat Bar 43 x 12mm",wt:1.393},
+{no:"70122",cat:"Flat Bar",desc:"Flat Bar 44 x 3mm",wt:0.356},
+{no:"70008",cat:"Flat Bar",desc:"Flat Bar 45 x 35mm",wt:4.250},
+{no:"70129",cat:"Flat Bar",desc:"Flat Bar 46 x 6mm",wt:0.745},
+{no:"70040",cat:"Flat Bar",desc:"Flat Bar 50 x 2mm",wt:0.270},
+{no:"70042",cat:"Flat Bar",desc:"Flat Bar 50 x 3mm",wt:0.405},
+{no:"70065",cat:"Flat Bar",desc:"Flat Bar 50 x 4mm",wt:0.540},
+{no:"70082",cat:"Flat Bar",desc:"Flat Bar 50 x 4.85mm",wt:0.655},
+{no:"70043",cat:"Flat Bar",desc:"Flat Bar 50 x 5mm",wt:0.675},
+{no:"70083",cat:"Flat Bar",desc:"Flat Bar 50 x 5.85mm",wt:0.790},
+{no:"70044",cat:"Flat Bar",desc:"Flat Bar 50 x 6mm",wt:0.810},
+{no:"70075",cat:"Flat Bar",desc:"Flat Bar 50 x 8mm",wt:1.080},
+{no:"70045",cat:"Flat Bar",desc:"Flat Bar 50 x 10mm",wt:1.350},
+{no:"70057",cat:"Flat Bar",desc:"Flat Bar 50 x 12mm",wt:1.620},
+{no:"70099",cat:"Flat Bar",desc:"Flat Bar 50 x 20mm",wt:2.700},
+{no:"70097",cat:"Flat Bar",desc:"Flat Bar 50 x 30mm",wt:4.050},
+{no:"70087",cat:"Flat Bar",desc:"Flat Bar 60 x 3mm",wt:0.486},
+{no:"70085",cat:"Flat Bar",desc:"Flat Bar 60 x 4mm",wt:0.648},
+{no:"70110",cat:"Flat Bar",desc:"Flat Bar 60 x 5mm",wt:0.810},
+{no:"70086",cat:"Flat Bar",desc:"Flat Bar 60 x 6mm",wt:0.972},
+{no:"70055",cat:"Flat Bar",desc:"Flat Bar 60 x 8mm",wt:1.296},
+{no:"70120",cat:"Flat Bar",desc:"Flat Bar 60 x 12mm",wt:1.944},
+{no:"70092",cat:"Flat Bar",desc:"Flat Bar 60 x 20mm",wt:3.240},
+{no:"70002",cat:"Flat Bar",desc:"Flat Bar 60 x 30mm",wt:4.860},
+{no:"70046",cat:"Flat Bar",desc:"Flat Bar 63.5 x 3mm",wt:0.515},
+{no:"70047",cat:"Flat Bar",desc:"Flat Bar 63.5 x 5mm",wt:0.858},
+{no:"70119",cat:"Flat Bar",desc:"Flat Bar 65 x 5mm",wt:0.878},
+{no:"70106",cat:"Flat Bar",desc:"Flat Bar 65 x 15mm",wt:2.633},
+{no:"70117",cat:"Flat Bar",desc:"Flat Bar 70 x 5mm",wt:0.945},
+{no:"70009",cat:"Flat Bar",desc:"Flat Bar 70 x 10mm",wt:1.890},
+{no:"70054",cat:"Flat Bar",desc:"Flat Bar 75 x 3mm",wt:0.608},
+{no:"70053",cat:"Flat Bar",desc:"Flat Bar 75 x 5mm",wt:1.013},
+{no:"70063",cat:"Flat Bar",desc:"Flat Bar 75 x 6mm",wt:1.215},
+{no:"70048",cat:"Flat Bar",desc:"Flat Bar 75 x 10mm",wt:2.025},
+{no:"70114",cat:"Flat Bar",desc:"Flat Bar 76.4 x 0.9mm",wt:0.186},
+{no:"70061",cat:"Flat Bar",desc:"Flat Bar 80 x 6mm",wt:1.296},
+{no:"70062",cat:"Flat Bar",desc:"Flat Bar 80 x 8mm",wt:1.728},
+{no:"70060",cat:"Flat Bar",desc:"Flat Bar 80 x 30mm",wt:6.480},
+{no:"70074",cat:"Flat Bar",desc:"Flat Bar 84 x 10mm",wt:2.268},
+{no:"70130",cat:"Flat Bar",desc:"Flat Bar 90 x 3mm",wt:0.729},
+{no:"70118",cat:"Flat Bar",desc:"Flat Bar 90 x 5mm",wt:1.215},
+{no:"70107",cat:"Flat Bar",desc:"Flat Bar 90 x 11mm",wt:2.673},
+{no:"70069",cat:"Flat Bar",desc:"Flat Bar 100 x 3mm",wt:0.810},
+{no:"70012",cat:"Flat Bar",desc:"Flat Bar 100 x 4mm",wt:1.080},
+{no:"70128",cat:"Flat Bar",desc:"Flat Bar 100 x 5mm",wt:1.350},
+{no:"70071",cat:"Flat Bar",desc:"Flat Bar 100 x 6mm",wt:1.620},
+{no:"70126",cat:"Flat Bar",desc:"Flat Bar 100 x 8mm",wt:2.160},
+{no:"70070",cat:"Flat Bar",desc:"Flat Bar 100 x 10mm",wt:2.700},
+{no:"70095",cat:"Flat Bar",desc:"Flat Bar 100 x 12mm",wt:3.240},
+{no:"70073",cat:"Flat Bar",desc:"Flat Bar 100 x 16mm",wt:4.320},
+{no:"70077",cat:"Flat Bar",desc:"Flat Bar 120 x 8mm",wt:2.592},
+{no:"70072",cat:"Flat Bar",desc:"Flat Bar 120 x 10mm",wt:3.240},
+{no:"70132",cat:"Flat Bar",desc:"Flat Bar 120 x 25mm",wt:8.100},
+{no:"70067",cat:"Flat Bar",desc:"Flat Bar 125 x 25mm",wt:8.438},
+{no:"70111",cat:"Flat Bar",desc:"Flat Bar 140 x 12mm",wt:4.536},
+{no:"70080",cat:"Flat Bar",desc:"Flat Bar 148 x 13mm",wt:5.195},
+{no:"70124",cat:"Flat Bar",desc:"Flat Bar 150 x 2.5mm",wt:1.013},
+{no:"70123",cat:"Flat Bar",desc:"Flat Bar 150 x 5mm",wt:2.025},
+{no:"70078",cat:"Flat Bar",desc:"Flat Bar 150 x 6mm",wt:2.430},
+{no:"70079",cat:"Flat Bar",desc:"Flat Bar 150 x 8mm",wt:3.240},
+{no:"70076",cat:"Flat Bar",desc:"Flat Bar 150 x 10mm",wt:4.050},
+{no:"70100",cat:"Flat Bar",desc:"Flat Bar 150 x 12mm",wt:4.860},
+{no:"70066",cat:"Flat Bar",desc:"Flat Bar 150 x 15mm",wt:6.075},
+{no:"70102",cat:"Flat Bar",desc:"Flat Bar 200 x 10mm",wt:5.400},
+{no:"70112",cat:"Flat Bar",desc:"Flat Bar 200 x 12mm",wt:6.480},
+{no:"70011",cat:"Flat Bar",desc:"Flat Bar 200 x 15mm",wt:8.100},
+{no:"70142",cat:"Flat Bar",desc:"Flat Bar 250 x 2.5mm",wt:1.755},
+{no:"70135",cat:"Flat Bar",desc:"Flat Bar 250 x 10.2mm",wt:6.885},
+{no:"70138",cat:"Flat Bar",desc:"Flat Bar 285 x 6mm",wt:4.617},
+{no:"70139",cat:"Flat Bar",desc:"Flat Bar 300 x 6mm",wt:4.860},
+{no:"70121",cat:"Flat Bar",desc:"Flat Bar 300 x 10mm",wt:8.100},
+{no:"70140",cat:"Flat Bar",desc:"Flat Bar 300 x 12mm",wt:9.720},
+{no:"70134",cat:"Flat Bar",desc:"Flat Bar 320 x 15.3mm",wt:13.219},
+{no:"70144",cat:"Flat Bar",desc:"Flat Bar 427 x 8mm",wt:9.223},
+
+/* SQUARE BAR */
+{no:"70229",cat:"Square Bar",desc:"Square Bar 9.5mm",wt:0.244},
+{no:"70233",cat:"Square Bar",desc:"Square Bar 10mm",wt:0.270},
+{no:"70108",cat:"Square Bar",desc:"Square Bar 12mm",wt:0.389},
+{no:"70230",cat:"Square Bar",desc:"Square Bar 13mm",wt:0.456},
+{no:"70204",cat:"Square Bar",desc:"Square Bar 14.5mm",wt:0.568},
+{no:"70262",cat:"Square Bar",desc:"Square Bar 15mm",wt:0.608},
+{no:"70231",cat:"Square Bar",desc:"Square Bar 16mm",wt:0.691},
+{no:"70246",cat:"Square Bar",desc:"Square Bar 18mm",wt:0.875},
+{no:"70232",cat:"Square Bar",desc:"Square Bar 20mm",wt:1.080},
+{no:"70241",cat:"Square Bar",desc:"Square Bar 25mm",wt:1.688},
+{no:"70240",cat:"Square Bar",desc:"Square Bar 30mm",wt:2.430},
+{no:"70235",cat:"Square Bar",desc:"Square Bar 32mm",wt:2.765},
+{no:"70203",cat:"Square Bar",desc:"Square Bar 40mm",wt:4.320},
+{no:"70261",cat:"Square Bar",desc:"Square Bar 50mm",wt:6.750},
+{no:"70222",cat:"Square Bar",desc:"Square Bar 75mm",wt:15.188},
+
+/* ROUND BAR */
+{no:"70427",cat:"Round Bar",desc:"Round Bar Ø6mm",wt:0.076},
+{no:"70428",cat:"Round Bar",desc:"Round Bar Ø8mm",wt:0.136},
+{no:"70429",cat:"Round Bar",desc:"Round Bar Ø10mm",wt:0.212},
+{no:"70442",cat:"Round Bar",desc:"Round Bar Ø11mm",wt:0.257},
+{no:"70440",cat:"Round Bar",desc:"Round Bar Ø12mm",wt:0.305},
+{no:"70430",cat:"Round Bar",desc:"Round Bar Ø13mm",wt:0.358},
+{no:"70450",cat:"Round Bar",desc:"Round Bar Ø14mm",wt:0.416},
+{no:"70441",cat:"Round Bar",desc:"Round Bar Ø14.5mm",wt:0.446},
+{no:"70401",cat:"Round Bar",desc:"Round Bar Ø15mm",wt:0.478},
+{no:"70431",cat:"Round Bar",desc:"Round Bar Ø16mm",wt:0.543},
+{no:"70447",cat:"Round Bar",desc:"Round Bar Ø20mm",wt:0.848},
+{no:"70433",cat:"Round Bar",desc:"Round Bar Ø25mm",wt:1.326},
+{no:"70449",cat:"Round Bar",desc:"Round Bar Ø28mm",wt:1.663},
+{no:"70444",cat:"Round Bar",desc:"Round Bar Ø30mm",wt:1.910},
+{no:"70435",cat:"Round Bar",desc:"Round Bar Ø32mm",wt:2.172},
+{no:"70445",cat:"Round Bar",desc:"Round Bar Ø36mm",wt:2.748},
+{no:"70436",cat:"Round Bar",desc:"Round Bar Ø38mm",wt:3.062},
+{no:"70448",cat:"Round Bar",desc:"Round Bar Ø40mm",wt:3.393},
+{no:"70437",cat:"Round Bar",desc:"Round Bar Ø45mm",wt:4.294},
+{no:"70438",cat:"Round Bar",desc:"Round Bar Ø51mm",wt:5.516},
+{no:"70446",cat:"Round Bar",desc:"Round Bar Ø60mm",wt:7.634},
+
+/* EQUAL ANGLES */
+{no:"70501",cat:"Equal Angle",desc:"Equal Angle 12 x 12 x 2mm",wt:0.120},
+{no:"70530",cat:"Equal Angle",desc:"Equal Angle 15 x 15 x 1mm",wt:0.078},
+{no:"70502",cat:"Equal Angle",desc:"Equal Angle 15 x 15 x 1.5mm",wt:0.115},
+{no:"70586",cat:"Equal Angle",desc:"Equal Angle 15 x 15 x 2mm",wt:0.151},
+{no:"70560",cat:"Equal Angle",desc:"Equal Angle 19 x 19 x 2mm",wt:0.194},
+{no:"75013",cat:"Equal Angle",desc:"Equal Angle 20 x 20 x 0.65mm",wt:0.069},
+{no:"70531",cat:"Equal Angle",desc:"Equal Angle 20 x 20 x 1mm",wt:0.105},
+{no:"70584",cat:"Equal Angle",desc:"Equal Angle 20 x 20 x 1.1mm",wt:0.115},
+{no:"70508",cat:"Equal Angle",desc:"Equal Angle 20 x 20 x 1.4mm",wt:0.146},
+{no:"70510",cat:"Equal Angle",desc:"Equal Angle 20 x 20 x 1.5mm",wt:0.156},
+{no:"70595",cat:"Equal Angle",desc:"Equal Angle 20 x 20 x 1.85mm",wt:0.191},
+{no:"70505",cat:"Equal Angle",desc:"Equal Angle 20 x 20 x 2mm",wt:0.206},
+{no:"70504",cat:"Equal Angle",desc:"Equal Angle 20 x 20 x 2.5mm",wt:0.253},
+{no:"70506",cat:"Equal Angle",desc:"Equal Angle 20 x 20 x 3mm",wt:0.300},
+{no:"75014",cat:"Equal Angle",desc:"Equal Angle 25 x 25 x 0.65mm",wt:0.087},
+{no:"70567",cat:"Equal Angle",desc:"Equal Angle 25 x 25 x 1mm",wt:0.132},
+{no:"70589",cat:"Equal Angle",desc:"Equal Angle 25 x 25 x 1.3mm",wt:0.171},
+{no:"70517",cat:"Equal Angle",desc:"Equal Angle 25 x 25 x 1.5mm",wt:0.196},
+{no:"70594",cat:"Equal Angle",desc:"Equal Angle 25 x 25 x 1.85mm",wt:0.241},
+{no:"70559",cat:"Equal Angle",desc:"Equal Angle 25 x 25 x 2mm",wt:0.260},
+{no:"70583",cat:"Equal Angle",desc:"Equal Angle 25 x 25 x 2.5mm",wt:0.321},
+{no:"70596",cat:"Equal Angle",desc:"Equal Angle 25 x 25 x 2.85mm",wt:0.363},
+{no:"70520",cat:"Equal Angle",desc:"Equal Angle 25 x 25 x 3mm",wt:0.381},
+{no:"70519",cat:"Equal Angle",desc:"Equal Angle 25 x 25 x 5mm",wt:0.608},
+{no:"75008",cat:"Equal Angle",desc:"Equal Angle 28 x 28 x 2.5mm",wt:0.361},
+{no:"75015",cat:"Equal Angle",desc:"Equal Angle 30 x 30 x 0.65mm",wt:0.104},
+{no:"75007",cat:"Equal Angle",desc:"Equal Angle 30 x 30 x 0.85mm",wt:0.136},
+{no:"70516",cat:"Equal Angle",desc:"Equal Angle 30 x 30 x 1mm",wt:0.160},
+{no:"70507",cat:"Equal Angle",desc:"Equal Angle 30 x 30 x 1.2mm",wt:0.191},
+{no:"70521",cat:"Equal Angle",desc:"Equal Angle 30 x 30 x 1.5mm",wt:0.237},
+{no:"70518",cat:"Equal Angle",desc:"Equal Angle 30 x 30 x 1.85mm",wt:0.291},
+{no:"70565",cat:"Equal Angle",desc:"Equal Angle 30 x 30 x 2mm",wt:0.313},
+{no:"70558",cat:"Equal Angle",desc:"Equal Angle 30 x 30 x 2.5mm",wt:0.389},
+{no:"70503",cat:"Equal Angle",desc:"Equal Angle 30 x 30 x 2.8mm",wt:0.432},
+{no:"70573",cat:"Equal Angle",desc:"Equal Angle 30 x 30 x 3mm",wt:0.462},
+{no:"75002",cat:"Equal Angle",desc:"Equal Angle 30 x 30 x 4mm",wt:0.605},
+{no:"70528",cat:"Equal Angle",desc:"Equal Angle 30 x 30 x 5mm",wt:0.743},
+{no:"70522",cat:"Equal Angle",desc:"Equal Angle 32 x 32 x 3mm",wt:0.494},
+{no:"70598",cat:"Equal Angle",desc:"Equal Angle 35 x 35 x 3mm",wt:0.542},
+{no:"70524",cat:"Equal Angle",desc:"Equal Angle 38 x 38 x 1.5mm",wt:0.302},
+{no:"70529",cat:"Equal Angle",desc:"Equal Angle 40 x 40 x 1mm",wt:0.213},
+{no:"75009",cat:"Equal Angle",desc:"Equal Angle 40 x 40 x 1.5mm",wt:0.318},
+{no:"70514",cat:"Equal Angle",desc:"Equal Angle 40 x 40 x 1.85mm",wt:0.391},
+{no:"70526",cat:"Equal Angle",desc:"Equal Angle 40 x 40 x 2mm",wt:0.421},
+{no:"70577",cat:"Equal Angle",desc:"Equal Angle 40 x 40 x 2.5mm",wt:0.523},
+{no:"70593",cat:"Equal Angle",desc:"Equal Angle 40 x 40 x 2.85mm",wt:0.594},
+{no:"70541",cat:"Equal Angle",desc:"Equal Angle 40 x 40 x 3mm",wt:0.624},
+{no:"75006",cat:"Equal Angle",desc:"Equal Angle 40 x 40 x 3.2mm",wt:0.664},
+{no:"70588",cat:"Equal Angle",desc:"Equal Angle 40 x 40 x 3.7mm",wt:0.762},
+{no:"70543",cat:"Equal Angle",desc:"Equal Angle 40 x 40 x 4mm",wt:0.821},
+{no:"70544",cat:"Equal Angle",desc:"Equal Angle 40 x 40 x 5mm",wt:1.013},
+{no:"70554",cat:"Equal Angle",desc:"Equal Angle 40 x 40 x 6.5mm",wt:1.290},
+{no:"70585",cat:"Equal Angle",desc:"Equal Angle 40 x 40 x 7.9mm",wt:1.538},
+{no:"70545",cat:"Equal Angle",desc:"Equal Angle 45 x 45 x 3mm",wt:0.705},
+{no:"75010",cat:"Equal Angle",desc:"Equal Angle 50 x 50 x 1.3mm",wt:0.346},
+{no:"70548",cat:"Equal Angle",desc:"Equal Angle 50 x 50 x 1.5mm",wt:0.400},
+{no:"70511",cat:"Equal Angle",desc:"Equal Angle 50 x 50 x 1.85mm",wt:0.490},
+{no:"70553",cat:"Equal Angle",desc:"Equal Angle 50 x 50 x 2mm",wt:0.530},
+{no:"70512",cat:"Equal Angle",desc:"Equal Angle 50 x 50 x 2.85mm",wt:0.748},
+{no:"70549",cat:"Equal Angle",desc:"Equal Angle 50 x 50 x 3mm",wt:0.786},
+{no:"70591",cat:"Equal Angle",desc:"Equal Angle 50 x 50 x 3.85mm",wt:1.000},
+{no:"70564",cat:"Equal Angle",desc:"Equal Angle 50 x 50 x 4mm",wt:1.037},
+{no:"70551",cat:"Equal Angle",desc:"Equal Angle 50 x 50 x 5mm",wt:1.283},
+{no:"70513",cat:"Equal Angle",desc:"Equal Angle 50 x 50 x 5.85mm",wt:1.487},
+{no:"70555",cat:"Equal Angle",desc:"Equal Angle 50 x 50 x 6mm",wt:1.523},
+{no:"75012",cat:"Equal Angle",desc:"Equal Angle 50 x 50 x 10mm",wt:2.430},
+{no:"70576",cat:"Equal Angle",desc:"Equal Angle 60 x 60 x 2.85mm",wt:0.901},
+{no:"75004",cat:"Equal Angle",desc:"Equal Angle 60 x 60 x 3mm",wt:0.948},
+{no:"70575",cat:"Equal Angle",desc:"Equal Angle 60 x 60 x 4.85mm",wt:1.508},
+{no:"75001",cat:"Equal Angle",desc:"Equal Angle 60 x 60 x 6mm",wt:1.847},
+{no:"75005",cat:"Equal Angle",desc:"Equal Angle 60 x 60 x 8mm",wt:2.419},
+{no:"70556",cat:"Equal Angle",desc:"Equal Angle 63.5 x 63.5 x 3mm",wt:1.005},
+{no:"70552",cat:"Equal Angle",desc:"Equal Angle 63.5 x 63.5 x 5mm",wt:1.647},
+{no:"70597",cat:"Equal Angle",desc:"Equal Angle 75 x 75 x 2.85mm",wt:1.132},
+{no:"70561",cat:"Equal Angle",desc:"Equal Angle 75 x 75 x 3mm",wt:1.191},
+{no:"70574",cat:"Equal Angle",desc:"Equal Angle 75 x 75 x 4mm",wt:1.577},
+{no:"70563",cat:"Equal Angle",desc:"Equal Angle 75 x 75 x 5mm",wt:1.958},
+{no:"75011",cat:"Equal Angle",desc:"Equal Angle 75 x 75 x 8mm",wt:3.067},
+{no:"70587",cat:"Equal Angle",desc:"Equal Angle 75 x 75 x 9.5mm",wt:3.603},
+{no:"70590",cat:"Equal Angle",desc:"Equal Angle 80 x 80 x 6mm",wt:2.495},
+{no:"70599",cat:"Equal Angle",desc:"Equal Angle 80 x 80 x 8mm",wt:3.283},
+{no:"70572",cat:"Equal Angle",desc:"Equal Angle 90 x 90 x 4mm",wt:1.901},
+{no:"75003",cat:"Equal Angle",desc:"Equal Angle 100 x 100 x 3mm",wt:1.596},
+{no:"70581",cat:"Equal Angle",desc:"Equal Angle 100 x 100 x 4.8mm",wt:2.530},
+{no:"70570",cat:"Equal Angle",desc:"Equal Angle 100 x 100 x 6mm",wt:3.143},
+{no:"70571",cat:"Equal Angle",desc:"Equal Angle 100 x 100 x 10mm",wt:5.130},
+
+/* UNEQUAL ANGLES */
+{no:"70613",cat:"Unequal Angle",desc:"Unequal Angle 15 x 10 x 1.5mm",wt:0.095},
+{no:"70691",cat:"Unequal Angle",desc:"Unequal Angle 16 x 14 x 3mm",wt:0.219},
+{no:"75304",cat:"Unequal Angle",desc:"Unequal Angle 18 x 8 x 1.1mm",wt:0.074},
+{no:"70622",cat:"Unequal Angle",desc:"Unequal Angle 20 x 15 x 2mm",wt:0.179},
+{no:"70626",cat:"Unequal Angle",desc:"Unequal Angle 20 x 17 x 2mm",wt:0.189},
+{no:"70623",cat:"Unequal Angle",desc:"Unequal Angle 25 x 15 x 2mm",wt:0.206},
+{no:"70689",cat:"Unequal Angle",desc:"Unequal Angle 25 x 17 x 2mm",wt:0.216},
+{no:"70617",cat:"Unequal Angle",desc:"Unequal Angle 25 x 20 x 2mm",wt:0.232},
+{no:"70610",cat:"Unequal Angle",desc:"Unequal Angle 30 x 15 x 3mm",wt:0.340},
+{no:"70616",cat:"Unequal Angle",desc:"Unequal Angle 30 x 18 x 2mm",wt:0.249},
+{no:"75303",cat:"Unequal Angle",desc:"Unequal Angle 30 x 20 x 1.5mm",wt:0.196},
+{no:"70632",cat:"Unequal Angle",desc:"Unequal Angle 30 x 20 x 1.8mm",wt:0.234},
+{no:"70686",cat:"Unequal Angle",desc:"Unequal Angle 30 x 25 x 2mm",wt:0.286},
+{no:"70636",cat:"Unequal Angle",desc:"Unequal Angle 30 x 25 x 4mm",wt:0.551},
+{no:"70711",cat:"Unequal Angle",desc:"Unequal Angle 33.5 x 19 x 5mm",wt:0.641},
+{no:"70619",cat:"Unequal Angle",desc:"Unequal Angle 35 x 20 x 2mm",wt:0.286},
+{no:"70694",cat:"Unequal Angle",desc:"Unequal Angle 36 x 30 x 1.5mm",wt:0.261},
+{no:"70684",cat:"Unequal Angle",desc:"Unequal Angle 38 x 24 x 3mm",wt:0.478},
+{no:"70606",cat:"Unequal Angle",desc:"Unequal Angle 40 x 20 x 2mm",wt:0.313},
+{no:"70690",cat:"Unequal Angle",desc:"Unequal Angle 40 x 20 x 3mm",wt:0.461},
+{no:"70631",cat:"Unequal Angle",desc:"Unequal Angle 40 x 35 x 3mm",wt:0.583},
+{no:"70630",cat:"Unequal Angle",desc:"Unequal Angle 40 x 35 x 3.5mm",wt:0.676},
+{no:"70601",cat:"Unequal Angle",desc:"Unequal Angle 50 x 15 x 2mm",wt:0.340},
+{no:"70692",cat:"Unequal Angle",desc:"Unequal Angle 50 x 20 x 1.9mm",wt:0.349},
+{no:"70612",cat:"Unequal Angle",desc:"Unequal Angle 50 x 20 x 2mm",wt:0.367},
+{no:"70633",cat:"Unequal Angle",desc:"Unequal Angle 50 x 25 x 2mm",wt:0.394},
+{no:"70696",cat:"Unequal Angle",desc:"Unequal Angle 50 x 25 x 2.3mm",wt:0.452},
+{no:"70608",cat:"Unequal Angle",desc:"Unequal Angle 50 x 25 x 2.5mm",wt:0.490},
+{no:"75301",cat:"Unequal Angle",desc:"Unequal Angle 50 x 28 x 1mm",wt:0.208},
+{no:"70609",cat:"Unequal Angle",desc:"Unequal Angle 50 x 28 x 1.25mm",wt:0.260},
+{no:"70614-R",cat:"Unequal Angle",desc:"Unequal Angle 50 x 30 x 3mm",wt:0.624},
+{no:"70705",cat:"Unequal Angle",desc:"Unequal Angle 50 x 30 x 4mm",wt:0.821},
+{no:"70698",cat:"Unequal Angle",desc:"Unequal Angle 50 x 40 x 3mm",wt:0.705},
+{no:"70627",cat:"Unequal Angle",desc:"Unequal Angle 50 x 40 x 4mm",wt:0.929},
+{no:"70697",cat:"Unequal Angle",desc:"Unequal Angle 50 x 40 x 5mm",wt:1.148},
+{no:"70621",cat:"Unequal Angle",desc:"Unequal Angle 55 x 30 x 1.5mm",wt:0.340},
+{no:"70602",cat:"Unequal Angle",desc:"Unequal Angle 60 x 30 x 1.5mm",wt:0.358},
+{no:"70704",cat:"Unequal Angle",desc:"Unequal Angle 60 x 30 x 3mm",wt:0.705},
+{no:"70713",cat:"Unequal Angle",desc:"Unequal Angle 70 x 25 x 1.5mm",wt:0.379},
+{no:"75310",cat:"Unequal Angle",desc:"Unequal Angle 70 x 25 x 2mm",wt:0.502},
+{no:"70703",cat:"Unequal Angle",desc:"Unequal Angle 70 x 30 x 2mm",wt:0.529},
+{no:"70701",cat:"Unequal Angle",desc:"Unequal Angle 75 x 12 x 1.5mm",wt:0.346},
+{no:"70758",cat:"Unequal Angle",desc:"Unequal Angle 75 x 50 x 1.5mm",wt:0.500},
+{no:"70757",cat:"Unequal Angle",desc:"Unequal Angle 75 x 50 x 2mm",wt:0.664},
+{no:"70603",cat:"Unequal Angle",desc:"Unequal Angle 75 x 50 x 3mm",wt:0.988},
+{no:"70607",cat:"Unequal Angle",desc:"Unequal Angle 75 x 50 x 4mm",wt:1.307},
+{no:"70620-R",cat:"Unequal Angle",desc:"Unequal Angle 75 x 50 x 4mm",wt:1.307},
+{no:"70759",cat:"Unequal Angle",desc:"Unequal Angle 75 x 50 x 5mm",wt:1.620},
+{no:"70605",cat:"Unequal Angle",desc:"Unequal Angle 76 x 50 x 6mm",wt:1.944},
+{no:"70702",cat:"Unequal Angle",desc:"Unequal Angle 80 x 50 x 2.8mm",wt:0.962},
+{no:"70755-R",cat:"Unequal Angle",desc:"Unequal Angle 85.01 x 27.5 x 6mm",wt:1.728},
+{no:"70685",cat:"Unequal Angle",desc:"Unequal Angle 90 x 30 x 5mm",wt:1.552},
+{no:"75308",cat:"Unequal Angle",desc:"Unequal Angle 94 x 72 x 6mm",wt:2.592},
+{no:"70706",cat:"Unequal Angle",desc:"Unequal Angle 100 x 25 x 3mm",wt:0.988},
+{no:"70708",cat:"Unequal Angle",desc:"Unequal Angle 100 x 40 x 4mm",wt:1.469},
+{no:"70611",cat:"Unequal Angle",desc:"Unequal Angle 100 x 50 x 3mm",wt:1.191},
+{no:"70618",cat:"Unequal Angle",desc:"Unequal Angle 100 x 50 x 4mm",wt:1.577},
+{no:"70688",cat:"Unequal Angle",desc:"Unequal Angle 100 x 50 x 5mm",wt:1.957},
+{no:"70615",cat:"Unequal Angle",desc:"Unequal Angle 100 x 50 x 6mm",wt:2.333},
+{no:"70693",cat:"Unequal Angle",desc:"Unequal Angle 100 x 80 x 8mm",wt:3.715},
+{no:"70700",cat:"Unequal Angle",desc:"Unequal Angle 105 x 25 x 2.5mm",wt:0.861},
+{no:"70625",cat:"Unequal Angle",desc:"Unequal Angle 110 x 50 x 4mm",wt:1.685},
+{no:"70699",cat:"Unequal Angle",desc:"Unequal Angle 120 x 70 x 6mm",wt:2.981},
+{no:"70712-R",cat:"Unequal Angle",desc:"Unequal Angle 150 x 50 x 3mm",wt:1.601},
+{no:"70624-R",cat:"Unequal Angle",desc:"Unequal Angle 150 x 50 x 4mm",wt:2.117},
+{no:"70709",cat:"Unequal Angle",desc:"Unequal Angle 150 x 75 x 3mm",wt:1.798},
+{no:"70756",cat:"Unequal Angle",desc:"Unequal Angle 150 x 100 x 5mm",wt:3.308},
+{no:"75309",cat:"Unequal Angle",desc:"Unequal Angle 160 x 60 x 4mm",wt:2.333},
+{no:"75306",cat:"Unequal Angle",desc:"Unequal Angle 200 x 50 x 4mm",wt:2.657},
+{no:"75302",cat:"Unequal Angle",desc:"Unequal Angle 200 x 130 x 10mm",wt:8.640},
+
+/* T-SECTIONS — T-RAILING */
+{no:"70710",cat:"T-Railing",desc:"T-Railing 16 x 8 x 3.1/1.3mm",wt:0.112},
+{no:"70715",cat:"T-Railing",desc:"T-Railing 19 x 14 x 3.1/1.5mm",wt:0.182},
+{no:"70720",cat:"T-Railing",desc:"T-Railing 25 x 16 x 3.1/2mm",wt:0.252},
+
+/* T-SECTIONS — T-PLAIN */
+{no:"70754",cat:"T-Plain",desc:"T-Plain 6 x 20 x 1.1mm",wt:0.074},
+{no:"70753",cat:"T-Plain",desc:"T-Plain 18 x 12.5 x 5mm",wt:0.344},
+{no:"70746",cat:"T-Plain",desc:"T-Plain 21.5 x 15 x 1.5mm",wt:0.142},
+{no:"70741",cat:"T-Plain",desc:"T-Plain 25 x 25 x 1mm",wt:0.133},
+{no:"70745",cat:"T-Plain",desc:"T-Plain 25 x 25 x 1.8mm",wt:0.235},
+{no:"75901",cat:"T-Plain",desc:"T-Plain 35 x 8 x 1.4mm",wt:0.157},
+{no:"70752",cat:"T-Plain",desc:"T-Plain 35 x 11.3 x 1.3mm",wt:0.157},
+{no:"70744",cat:"T-Plain",desc:"T-Plain 38 x 38 x 2.4mm",wt:0.477},
+{no:"75904",cat:"T-Plain",desc:"T-Plain 50 x 7.1 x 4mm",wt:0.573},
+{no:"75905",cat:"T-Plain",desc:"T-Plain 50 x 50 x 4mm",wt:1.037},
+{no:"70747",cat:"T-Plain",desc:"T-Plain 80 x 50 x 5mm",wt:1.688},
+{no:"75906",cat:"T-Plain",desc:"T-Plain 85 x 160 x 4mm",wt:2.603},
+{no:"70749",cat:"T-Plain",desc:"T-Plain 90 x 50 x 5mm",wt:1.823},
+{no:"70748-R",cat:"T-Plain",desc:"T-Plain 100 x 100 x 3mm",wt:1.625},
+{no:"75902",cat:"T-Plain",desc:"T-Plain 120 x 50 x 2mm",wt:0.907},
+{no:"75903",cat:"T-Plain",desc:"T-Plain 120 x 70 x 4mm",wt:2.009},
+
+/* TWO J-RAILING */
+{no:"70750",cat:"Two J-Railing",desc:"Two J-Railing 57.5 x 35 x 1.5mm",wt:0.637},
+
+/* U-CHANNELS */
+{no:"75630",cat:"U-Channel",desc:"U-Channel 8 x 8 x 2mm",wt:0.108},
+{no:"75606",cat:"U-Channel",desc:"U-Channel 8 x 14 x 1mm",wt:0.092},
+{no:"70842",cat:"U-Channel",desc:"U-Channel 8 x 15 x 1.5mm",wt:0.142},
+{no:"70848",cat:"U-Channel",desc:"U-Channel 8.6 x 10 x 1.2mm",wt:0.084},
+{no:"70827",cat:"U-Channel",desc:"U-Channel 9 x 8 x 1mm",wt:0.062},
+{no:"70861",cat:"U-Channel",desc:"U-Channel 10 x 10 x 1.5mm",wt:0.110},
+{no:"70802",cat:"U-Channel",desc:"U-Channel 12 x 12 x 1.5mm",wt:0.134},
+{no:"70887",cat:"U-Channel",desc:"U-Channel 12 x 20 x 1.5mm",wt:0.198},
+{no:"75629",cat:"U-Channel",desc:"U-Channel 12 x 30 x 1.2mm",wt:0.226},
+{no:"70859",cat:"U-Channel",desc:"U-Channel 14.6 x 18 x 1.3mm",wt:0.167},
+{no:"70881",cat:"U-Channel",desc:"U-Channel 15 x 6 x 1.5mm",wt:0.097},
+{no:"70882",cat:"U-Channel",desc:"U-Channel 15 x 8 x 1.5mm",wt:0.113},
+{no:"70804",cat:"U-Channel",desc:"U-Channel 15 x 10 x 1.5mm",wt:0.130},
+{no:"70855",cat:"U-Channel",desc:"U-Channel 15 x 11 x 1.2mm",wt:0.122},
+{no:"75602",cat:"U-Channel",desc:"U-Channel 15 x 15 x 1mm",wt:0.116},
+{no:"70810",cat:"U-Channel",desc:"U-Channel 15 x 15 x 1.25mm",wt:0.143},
+{no:"70809",cat:"U-Channel",desc:"U-Channel 15 x 15 x 2mm",wt:0.221},
+{no:"71062",cat:"U-Channel",desc:"U-Channel 15 x 18 x 1.2mm",wt:0.157},
+{no:"70852",cat:"U-Channel",desc:"U-Channel 15 x 18 x 1.3mm",wt:0.170},
+{no:"70803",cat:"U-Channel",desc:"U-Channel 16 x 16 x 1.25mm",wt:0.154},
+{no:"75619",cat:"U-Channel",desc:"U-Channel 16.5 x 19.5 x 1.2mm",wt:0.172},
+{no:"75617",cat:"U-Channel",desc:"U-Channel 17 x 17 x 1.5mm",wt:0.194},
+{no:"70865",cat:"U-Channel",desc:"U-Channel 17.5 x 18.3 x 1.5mm",wt:0.207},
+{no:"70888",cat:"U-Channel",desc:"U-Channel 18 x 15 x 1.2mm",wt:0.148},
+{no:"70898",cat:"U-Channel",desc:"U-Channel 18 x 40 x 1.5mm",wt:0.385},
+{no:"71560-R",cat:"U-Channel",desc:"U-Channel 18.5 x 18.5 x 1mm",wt:0.145},
+{no:"75621",cat:"U-Channel",desc:"U-Channel 19 x 30 x 2mm",wt:0.405},
+{no:"70807",cat:"U-Channel",desc:"U-Channel 19.5 x 16.5 x 1.5mm",wt:0.200},
+{no:"70835",cat:"U-Channel",desc:"U-Channel 20 x 10 x 1.4mm",wt:0.141},
+{no:"70844",cat:"U-Channel",desc:"U-Channel 20 x 10 x 1.6mm",wt:0.160},
+{no:"70869",cat:"U-Channel",desc:"U-Channel 20 x 15 x 1mm",wt:0.130},
+{no:"70866",cat:"U-Channel",desc:"U-Channel 20 x 15 x 1.5mm",wt:0.190},
+{no:"70808",cat:"U-Channel",desc:"U-Channel 20 x 20 x 1.5mm",wt:0.231},
+{no:"70847",cat:"U-Channel",desc:"U-Channel 20 x 20 x 2mm",wt:0.302},
+{no:"75627",cat:"U-Channel",desc:"U-Channel 20 x 30 x 2mm",wt:0.410},
+{no:"70860",cat:"U-Channel",desc:"U-Channel 20 x 30 x 3.25mm",wt:0.645},
+{no:"70811",cat:"U-Channel",desc:"U-Channel 22 x 19 x 1.25mm",wt:0.194},
+{no:"70894",cat:"U-Channel",desc:"U-Channel 24 x 150 x 2mm",wt:1.725},
+{no:"70889",cat:"U-Channel",desc:"U-Channel 25 x 8 x 1.5mm",wt:0.154},
+{no:"70849",cat:"U-Channel",desc:"U-Channel 25 x 12 x 2mm",wt:0.243},
+{no:"70805",cat:"U-Channel",desc:"U-Channel 25 x 15 x 1.5mm",wt:0.211},
+{no:"70876",cat:"U-Channel",desc:"U-Channel 25 x 25 x 2mm",wt:0.383},
+{no:"75603-R",cat:"U-Channel",desc:"U-Channel 25 x 50 x 2mm",wt:0.649},
+{no:"75614",cat:"U-Channel",desc:"U-Channel 25.5 x 4.2 x 1.1mm",wt:0.094},
+{no:"70874",cat:"U-Channel",desc:"U-Channel 30 x 15 x 1.5mm",wt:0.231},
+{no:"70806",cat:"U-Channel",desc:"U-Channel 30 x 15 x 2.2mm",wt:0.331},
+{no:"70875",cat:"U-Channel",desc:"U-Channel 30 x 20 x 1.5mm",wt:0.271},
+{no:"70862",cat:"U-Channel",desc:"U-Channel 30 x 30 x 1.9mm",wt:0.442},
+{no:"70878",cat:"U-Channel",desc:"U-Channel 30 x 30 x 3mm",wt:0.681},
+{no:"75607",cat:"U-Channel",desc:"U-Channel 30 x 30 x 6mm",wt:1.264},
+{no:"75633",cat:"U-Channel",desc:"U-Channel 30 x 100 x 2.8mm",wt:1.696},
+{no:"70857",cat:"U-Channel",desc:"U-Channel 31.5 x 17 x 2mm",wt:0.332},
+{no:"70817",cat:"U-Channel",desc:"U-Channel 32 x 25 x 3mm",wt:0.616},
+{no:"70856",cat:"U-Channel",desc:"U-Channel 33 x 29 x 2.3mm",wt:0.535},
+{no:"70868",cat:"U-Channel",desc:"U-Channel 34 x 20 x 1.5mm",wt:0.286},
+{no:"75622",cat:"U-Channel",desc:"U-Channel 35 x 30 x 5mm",wt:1.148},
+{no:"75632",cat:"U-Channel",desc:"U-Channel 37 x 15 x 1.5mm",wt:0.259},
+{no:"75615",cat:"U-Channel",desc:"U-Channel 37 x 18 x 2mm",wt:0.373},
+{no:"70834",cat:"U-Channel",desc:"U-Channel 38 x 25 x 3mm",wt:0.665},
+{no:"75611",cat:"U-Channel",desc:"U-Channel 40 x 20 x 1mm",wt:0.211},
+{no:"70850",cat:"U-Channel",desc:"U-Channel 40 x 20 x 1.2mm",wt:0.251},
+{no:"70846",cat:"U-Channel",desc:"U-Channel 40 x 20 x 1.3mm",wt:0.273},
+{no:"70851",cat:"U-Channel",desc:"U-Channel 40 x 20 x 1.8mm",wt:0.371},
+{no:"70814",cat:"U-Channel",desc:"U-Channel 40 x 20 x 2mm",wt:0.411},
+{no:"70819",cat:"U-Channel",desc:"U-Channel 40 x 23 x 1.5mm",wt:0.405},
+{no:"75624",cat:"U-Channel",desc:"U-Channel 40 x 40 x 2.5mm",wt:0.776},
+{no:"70854",cat:"U-Channel",desc:"U-Channel 43 x 24 x 5mm",wt:1.093},
+{no:"75623",cat:"U-Channel",desc:"U-Channel 44 x 46 x 3.18mm",wt:1.113},
+{no:"70884",cat:"U-Channel",desc:"U-Channel 45 x 20 x 1.5mm",wt:0.332},
+{no:"70815",cat:"U-Channel",desc:"U-Channel 45 x 25 x 2mm",wt:0.491},
+{no:"70816",cat:"U-Channel",desc:"U-Channel 45 x 25 x 3mm",wt:0.721},
+{no:"70838",cat:"U-Channel",desc:"U-Channel 45 x 37 x 2mm",wt:0.621},
+{no:"70879",cat:"U-Channel",desc:"U-Channel 49.5 x 105 x 10mm",wt:6.467},
+{no:"70895",cat:"U-Channel",desc:"U-Channel 50 x 18 x 2mm",wt:0.443},
+{no:"75610",cat:"U-Channel",desc:"U-Channel 50 x 20 x 2mm",wt:0.462},
+{no:"75626",cat:"U-Channel",desc:"U-Channel 50 x 25 x 2mm",wt:0.518},
+{no:"70826",cat:"U-Channel",desc:"U-Channel 50 x 48 x 3mm",wt:1.134},
+{no:"70843",cat:"U-Channel",desc:"U-Channel 52 x 20 x 2.5mm",wt:0.587},
+{no:"70864",cat:"U-Channel",desc:"U-Channel 55 x 20 x 1.8mm",wt:0.444},
+{no:"75628",cat:"U-Channel",desc:"U-Channel 56 x 200 x 3mm",wt:3.645},
+{no:"70872",cat:"U-Channel",desc:"U-Channel 66 x 30 x 3mm",wt:0.972},
+{no:"70863",cat:"U-Channel",desc:"U-Channel 70 x 40 x 4mm",wt:1.534},
+{no:"75609",cat:"U-Channel",desc:"U-Channel 75 x 40 x 2.5mm",wt:1.013},
+{no:"70820",cat:"U-Channel",desc:"U-Channel 75 x 40 x 5mm",wt:1.958},
+{no:"70896",cat:"U-Channel",desc:"U-Channel 78.8 x 18.8 x 4.3mm",wt:1.252},
+{no:"70853",cat:"U-Channel",desc:"U-Channel 80 x 40 x 2mm",wt:0.842},
+{no:"70822",cat:"U-Channel",desc:"U-Channel 80 x 40 x 8mm",wt:3.110},
+{no:"70800",cat:"U-Channel",desc:"U-Channel 85 x 122 x 20mm",wt:15.606},
+{no:"75608",cat:"U-Channel",desc:"U-Channel 92 x 7 x 1.5mm",wt:0.417},
+{no:"70825",cat:"U-Channel",desc:"U-Channel 100 x 25 x 1.6mm",wt:0.635},
+{no:"70873",cat:"U-Channel",desc:"U-Channel 100 x 25 x 2mm",wt:0.789},
+{no:"70893",cat:"U-Channel",desc:"U-Channel 100 x 25 x 3.5mm",wt:1.351},
+{no:"70824",cat:"U-Channel",desc:"U-Channel 100 x 30 x 1.5mm",wt:0.636},
+{no:"70837",cat:"U-Channel",desc:"U-Channel 100 x 30 x 2.5mm",wt:1.047},
+{no:"75616",cat:"U-Channel",desc:"U-Channel 100 x 30 x 2.5mm",wt:1.519},
+{no:"70886",cat:"U-Channel",desc:"U-Channel 100 x 37 x 2mm",wt:0.918},
+{no:"70871",cat:"U-Channel",desc:"U-Channel 100 x 40 x 1.65mm",wt:0.787},
+{no:"70899",cat:"U-Channel",desc:"U-Channel 100 x 40 x 2mm",wt:0.950},
+{no:"70877",cat:"U-Channel",desc:"U-Channel 100 x 50 x 1.5mm",wt:0.798},
+{no:"70867",cat:"U-Channel",desc:"U-Channel 100 x 50 x 2mm",wt:1.058},
+{no:"75601",cat:"U-Channel",desc:"U-Channel 100 x 50 x 4.85mm",wt:2.492},
+{no:"70821",cat:"U-Channel",desc:"U-Channel 100 x 50 x 8mm",wt:3.974},
+{no:"70823",cat:"U-Channel",desc:"U-Channel 102 x 50 x 3mm",wt:1.588},
+{no:"70880",cat:"U-Channel",desc:"U-Channel 112 x 66 x 6mm",wt:3.758},
+{no:"75612",cat:"U-Channel",desc:"U-Channel 125 x 65 x 8mm",wt:5.162},
+{no:"75613",cat:"U-Channel",desc:"U-Channel 125 x 85 x 20mm",wt:13.770},
+{no:"70858",cat:"U-Channel",desc:"U-Channel 127 x 50 x 6mm",wt:3.483},
+{no:"70897-R",cat:"U-Channel",desc:"U-Channel 133 x 13 x 2mm",wt:0.837},
+{no:"75604",cat:"U-Channel",desc:"U-Channel 150 x 40 x 2mm",wt:1.221},
+{no:"75620-R",cat:"U-Channel",desc:"U-Channel 150 x 40 x 3mm",wt:1.811},
+{no:"75625",cat:"U-Channel",desc:"U-Channel 153 x 49 x 2mm",wt:1.333},
+{no:"75605",cat:"U-Channel",desc:"U-Channel 300 x 50 x 3mm",wt:3.192},
+{no:"75618",cat:"U-Channel",desc:"U-Channel 304 x 50 x 3mm",wt:3.223},
+
+/* I-BEAMS */
+{no:"70934",cat:"I-Beam",desc:"I-Beam 15.2 x 6.4 x 1.1mm",wt:0.103},
+{no:"70935",cat:"I-Beam",desc:"I-Beam 15.2 x 6.4 x 1.2mm",wt:0.112},
+{no:"70938",cat:"I-Beam",desc:"I-Beam 26 x 8 x 2mm",wt:0.205},
+{no:"70900",cat:"I-Beam",desc:"I-Beam 50 x 25 x 3mm",wt:0.964},
+{no:"70905",cat:"I-Beam",desc:"I-Beam 50 x 50 x 3mm",wt:1.166},
+{no:"70901",cat:"I-Beam",desc:"I-Beam 50 x 50 x 5mm",wt:1.891},
+{no:"70910",cat:"I-Beam",desc:"I-Beam 75 x 50 x 3mm",wt:1.571},
+{no:"70915",cat:"I-Beam",desc:"I-Beam 100 x 50 x 3mm",wt:1.976},
+{no:"70939",cat:"I-Beam",desc:"I-Beam 100 x 100 x 5mm",wt:3.916},
+
+/* ROUND TUBES */
+{no:"80000",cat:"Round Tube",desc:"Round Tube Ø7.8 x 1mm",wt:0.058},
+{no:"80108",cat:"Round Tube",desc:"Round Tube Ø8 x 1mm",wt:0.059},
+{no:"80068",cat:"Round Tube",desc:"Round Tube Ø8 x 1.5mm",wt:0.083},
+{no:"80038",cat:"Round Tube",desc:"Round Tube Ø12 x 1.2mm",wt:0.110},
+{no:"80074",cat:"Round Tube",desc:"Round Tube Ø12 x 1.5mm",wt:0.134},
+{no:"80045",cat:"Round Tube",desc:"Round Tube Ø13.8 x 1.5mm",wt:0.156},
+{no:"80096",cat:"Round Tube",desc:"Round Tube Ø14 x 1.5mm",wt:0.159},
+{no:"80135",cat:"Round Tube",desc:"Round Tube Ø14.5 x 1mm",wt:0.115},
+{no:"80056",cat:"Round Tube",desc:"Round Tube Ø16 x 2mm",wt:0.238},
+{no:"80047",cat:"Round Tube",desc:"Round Tube Ø16 x 3mm",wt:0.331},
+{no:"80137",cat:"Round Tube",desc:"Round Tube Ø18 x 0.8mm",wt:0.117},
+{no:"80131",cat:"Round Tube",desc:"Round Tube Ø18 x 1.5mm",wt:0.210},
+{no:"80011",cat:"Round Tube",desc:"Round Tube Ø19 x 3mm",wt:0.407},
+{no:"80019",cat:"Round Tube",desc:"Round Tube Ø19 x 4mm",wt:0.509},
+{no:"80048",cat:"Round Tube",desc:"Round Tube Ø20 x 2mm",wt:0.306},
+{no:"80057",cat:"Round Tube",desc:"Round Tube Ø22 x 3mm",wt:0.484},
+{no:"80015",cat:"Round Tube",desc:"Round Tube Ø25 x 1mm",wt:0.204},
+{no:"80039",cat:"Round Tube",desc:"Round Tube Ø25 x 1.5mm",wt:0.299},
+{no:"80084",cat:"Round Tube",desc:"Round Tube Ø25 x 1.85mm",wt:0.364},
+{no:"80017",cat:"Round Tube",desc:"Round Tube Ø25 x 2mm",wt:0.390},
+{no:"80080",cat:"Round Tube",desc:"Round Tube Ø25 x 2.8mm",wt:0.527},
+{no:"80110",cat:"Round Tube",desc:"Round Tube Ø25 x 3mm",wt:0.560},
+{no:"80018",cat:"Round Tube",desc:"Round Tube Ø25 x 3.2mm",wt:0.592},
+{no:"80063",cat:"Round Tube",desc:"Round Tube Ø25 x 3.5mm",wt:0.638},
+{no:"80016",cat:"Round Tube",desc:"Round Tube Ø25 x 4mm",wt:0.713},
+{no:"80127",cat:"Round Tube",desc:"Round Tube Ø25 x 6mm",wt:0.967},
+{no:"80102",cat:"Round Tube",desc:"Round Tube Ø25 x 6.4mm",wt:1.010},
+{no:"80107",cat:"Round Tube",desc:"Round Tube Ø26.2 x 6mm",wt:1.028},
+{no:"80129",cat:"Round Tube",desc:"Round Tube Ø28 x 3.25mm",wt:0.682},
+{no:"80033",cat:"Round Tube",desc:"Round Tube Ø30 x 2mm",wt:0.475},
+{no:"80079",cat:"Round Tube",desc:"Round Tube Ø30 x 2.8mm",wt:0.646},
+{no:"80081",cat:"Round Tube",desc:"Round Tube Ø30 x 3mm",wt:0.687},
+{no:"80120",cat:"Round Tube",desc:"Round Tube Ø32 x 1.2mm",wt:0.314},
+{no:"80113",cat:"Round Tube",desc:"Round Tube Ø32 x 2mm",wt:0.509},
+{no:"80012",cat:"Round Tube",desc:"Round Tube Ø32 x 3mm",wt:0.738},
+{no:"80105",cat:"Round Tube",desc:"Round Tube Ø32.2 x 6mm",wt:1.333},
+{no:"80007",cat:"Round Tube",desc:"Round Tube Ø33.5 x 4mm",wt:1.001},
+{no:"80106",cat:"Round Tube",desc:"Round Tube Ø33.5 x 9.65mm",wt:1.952},
+{no:"80134",cat:"Round Tube",desc:"Round Tube Ø38 x 2mm",wt:0.611},
+{no:"80078",cat:"Round Tube",desc:"Round Tube Ø38 x 3.8mm",wt:1.102},
+{no:"80035",cat:"Round Tube",desc:"Round Tube Ø38 x 7.5mm",wt:1.940},
+{no:"80034",cat:"Round Tube",desc:"Round Tube Ø40 x 2mm",wt:0.645},
+{no:"80073",cat:"Round Tube",desc:"Round Tube Ø40 x 2.5mm",wt:0.795},
+{no:"80006",cat:"Round Tube",desc:"Round Tube Ø40 x 3mm",wt:0.942},
+{no:"80076",cat:"Round Tube",desc:"Round Tube Ø40 x 3.8mm",wt:1.167},
+{no:"80095",cat:"Round Tube",desc:"Round Tube Ø40 x 4mm",wt:1.221},
+{no:"80124",cat:"Round Tube",desc:"Round Tube Ø40 x 5mm",wt:1.484},
+{no:"80104",cat:"Round Tube",desc:"Round Tube Ø42.2 x 8.1mm",wt:2.342},
+{no:"80041",cat:"Round Tube",desc:"Round Tube Ø42.5 x 6mm",wt:1.860},
+{no:"80114",cat:"Round Tube",desc:"Round Tube Ø43 x 4mm",wt:1.389},
+{no:"80086",cat:"Round Tube",desc:"Round Tube Ø44 x 4.8mm",wt:1.596},
+{no:"80089",cat:"Round Tube",desc:"Round Tube Ø45 x 4.8mm",wt:1.637},
+{no:"80069",cat:"Round Tube",desc:"Round Tube Ø45 x 5mm",wt:1.697},
+{no:"80029",cat:"Round Tube",desc:"Round Tube Ø45.5 x 6mm",wt:2.015},
+{no:"80075",cat:"Round Tube",desc:"Round Tube Ø48 x 3.8mm",wt:1.425},
+{no:"80020",cat:"Round Tube",desc:"Round Tube Ø48 x 4mm",wt:1.493},
+{no:"80098",cat:"Round Tube",desc:"Round Tube Ø48.3 x 4.5mm",wt:1.672},
+{no:"80065",cat:"Round Tube",desc:"Round Tube Ø50 x 1.9mm",wt:0.775},
+{no:"80027",cat:"Round Tube",desc:"Round Tube Ø50 x 2mm",wt:0.815},
+{no:"80055",cat:"Round Tube",desc:"Round Tube Ø50 x 2.5mm",wt:1.008},
+{no:"80066",cat:"Round Tube",desc:"Round Tube Ø50 x 2.9mm",wt:1.158},
+{no:"80003",cat:"Round Tube",desc:"Round Tube Ø50 x 3mm",wt:1.196},
+{no:"80085",cat:"Round Tube",desc:"Round Tube Ø50 x 3.8mm",wt:1.490},
+{no:"80053",cat:"Round Tube",desc:"Round Tube Ø50 x 4mm",wt:1.561},
+{no:"80092",cat:"Round Tube",desc:"Round Tube Ø50 x 5mm",wt:1.908},
+{no:"80097",cat:"Round Tube",desc:"Round Tube Ø50.8 x 1.63mm",wt:0.680},
+{no:"80026",cat:"Round Tube",desc:"Round Tube Ø51 x 6mm",wt:2.290},
+{no:"80128",cat:"Round Tube",desc:"Round Tube Ø51.4 x 2.3mm",wt:0.958},
+{no:"80101",cat:"Round Tube",desc:"Round Tube Ø52 x 2mm",wt:0.848},
+{no:"80099",cat:"Round Tube",desc:"Round Tube Ø57 x 6mm",wt:2.596},
+{no:"80119",cat:"Round Tube",desc:"Round Tube Ø60 x 1.1mm",wt:0.550},
+{no:"80130",cat:"Round Tube",desc:"Round Tube Ø60 x 1.5mm",wt:0.744},
+{no:"80083",cat:"Round Tube",desc:"Round Tube Ø60 x 1.85mm",wt:0.913},
+{no:"80032",cat:"Round Tube",desc:"Round Tube Ø60 x 2mm",wt:0.984},
+{no:"80082",cat:"Round Tube",desc:"Round Tube Ø60 x 2.8mm",wt:1.359},
+{no:"80002",cat:"Round Tube",desc:"Round Tube Ø60 x 3mm",wt:1.451},
+{no:"80077",cat:"Round Tube",desc:"Round Tube Ø60 x 3.8mm",wt:1.812},
+{no:"80103",cat:"Round Tube",desc:"Round Tube Ø60 x 4mm",wt:1.900},
+{no:"80126",cat:"Round Tube",desc:"Round Tube Ø60 x 5mm",wt:2.333},
+{no:"80046",cat:"Round Tube",desc:"Round Tube Ø60.4 x 4.8mm",wt:2.264},
+{no:"80058",cat:"Round Tube",desc:"Round Tube Ø60.4 x 10.4mm",wt:4.412},
+{no:"80031",cat:"Round Tube",desc:"Round Tube Ø64 x 6.5mm",wt:3.170},
+{no:"80023",cat:"Round Tube",desc:"Round Tube Ø69 x 2mm",wt:1.137},
+{no:"80008",cat:"Round Tube",desc:"Round Tube Ø69 x 5mm",wt:2.715},
+{no:"80036",cat:"Round Tube",desc:"Round Tube Ø75 x 2mm",wt:1.239},
+{no:"80043",cat:"Round Tube",desc:"Round Tube Ø75 x 3mm",wt:1.833},
+{no:"80125",cat:"Round Tube",desc:"Round Tube Ø75 x 4mm",wt:2.409},
+{no:"80121",cat:"Round Tube",desc:"Round Tube Ø76 x 2.5mm",wt:1.559},
+{no:"80071",cat:"Round Tube",desc:"Round Tube Ø76 x 3.85mm",wt:2.356},
+{no:"80062",cat:"Round Tube",desc:"Round Tube Ø76 x 4mm",wt:2.443},
+{no:"80049",cat:"Round Tube",desc:"Round Tube Ø76 x 5.8mm",wt:3.454},
+{no:"80067",cat:"Round Tube",desc:"Round Tube Ø76.2 x 2.9mm",wt:1.804},
+{no:"80132",cat:"Round Tube",desc:"Round Tube Ø76.2 x 3.25mm",wt:2.011},
+{no:"80133",cat:"Round Tube",desc:"Round Tube Ø76.2 x 4.75mm",wt:2.879},
+{no:"80070",cat:"Round Tube",desc:"Round Tube Ø77.3 x 2mm",wt:1.277},
+{no:"80118",cat:"Round Tube",desc:"Round Tube Ø80 x 1.9mm",wt:1.259},
+{no:"80042",cat:"Round Tube",desc:"Round Tube Ø80 x 3mm",wt:1.960},
+{no:"80142",cat:"Round Tube",desc:"Round Tube Ø80 x 10mm",wt:5.938},
+{no:"80001",cat:"Round Tube",desc:"Round Tube Ø87.2 x 12.7mm",wt:8.026},
+{no:"80122",cat:"Round Tube",desc:"Round Tube Ø88.5 x 2.5mm",wt:1.824},
+{no:"80037",cat:"Round Tube",desc:"Round Tube Ø88.9 x 12.7mm",wt:8.209},
+{no:"80111",cat:"Round Tube",desc:"Round Tube Ø89 x 5mm",wt:3.563},
+{no:"80030",cat:"Round Tube",desc:"Round Tube Ø89 x 6mm",wt:4.225},
+{no:"80064",cat:"Round Tube",desc:"Round Tube Ø90 x 2.5mm",wt:1.855},
+{no:"80087",cat:"Round Tube",desc:"Round Tube Ø90 x 5mm",wt:3.605},
+{no:"80044",cat:"Round Tube",desc:"Round Tube Ø100 x 2mm",wt:1.665},
+{no:"80024",cat:"Round Tube",desc:"Round Tube Ø100 x 3mm",wt:2.468},
+{no:"80093",cat:"Round Tube",desc:"Round Tube Ø100 x 4mm",wt:3.258},
+{no:"80061",cat:"Round Tube",desc:"Round Tube Ø100 x 5mm",wt:4.030},
+{no:"80054",cat:"Round Tube",desc:"Round Tube Ø100 x 6.5mm",wt:5.157},
+{no:"80025",cat:"Round Tube",desc:"Round Tube Ø100 x 10mm",wt:7.635},
+{no:"80123",cat:"Round Tube",desc:"Round Tube Ø101.5 x 2.5mm",wt:2.099},
+{no:"80094",cat:"Round Tube",desc:"Round Tube Ø120 x 5mm",wt:4.880},
+{no:"80116",cat:"Round Tube",desc:"Round Tube Ø120 x 10mm",wt:9.331},
+{no:"80072",cat:"Round Tube",desc:"Round Tube Ø127 x 3mm",wt:3.155},
+{no:"80059",cat:"Round Tube",desc:"Round Tube Ø145 x 12.5mm",wt:14.048},
+{no:"80091",cat:"Round Tube",desc:"Round Tube Ø150 x 3mm",wt:3.741},
+{no:"80117",cat:"Round Tube",desc:"Round Tube Ø158 x 2.75mm",wt:3.621},
+{no:"80115",cat:"Round Tube",desc:"Round Tube Ø158 x 3mm",wt:3.944},
+{no:"80060",cat:"Round Tube",desc:"Round Tube Ø165 x 3mm",wt:4.122},
+{no:"80088",cat:"Round Tube",desc:"Round Tube Ø180 x 5mm",wt:7.422},
+{no:"80090",cat:"Round Tube",desc:"Round Tube Ø200 x 4mm",wt:6.650},
+
+/* SQUARE TUBES */
+{no:"80245",cat:"Square Tube",desc:"Square Tube 12.6 x 12.6 x 1.2mm",wt:0.147},
+{no:"80267",cat:"Square Tube",desc:"Square Tube 15 x 15 x 2mm",wt:0.281},
+{no:"80249",cat:"Square Tube",desc:"Square Tube 16 x 16 x 3mm",wt:0.421},
+{no:"80201-R",cat:"Square Tube",desc:"Square Tube 19.5 x 19.5 x 2mm",wt:0.378},
+{no:"80213",cat:"Square Tube",desc:"Square Tube 20 x 20 x 1mm",wt:0.205},
+{no:"80297",cat:"Square Tube",desc:"Square Tube 20 x 20 x 1.3mm",wt:0.263},
+{no:"80244",cat:"Square Tube",desc:"Square Tube 20 x 20 x 1.4mm",wt:0.281},
+{no:"80212",cat:"Square Tube",desc:"Square Tube 20 x 20 x 1.5mm",wt:0.300},
+{no:"80253",cat:"Square Tube",desc:"Square Tube 20 x 20 x 1.75mm",wt:0.345},
+{no:"80231",cat:"Square Tube",desc:"Square Tube 20 x 20 x 1.9mm",wt:0.372},
+{no:"80202",cat:"Square Tube",desc:"Square Tube 20 x 20 x 2mm",wt:0.389},
+{no:"80260",cat:"Square Tube",desc:"Square Tube 20 x 20 x 2.5mm",wt:0.473},
+{no:"80248",cat:"Square Tube",desc:"Square Tube 20 x 20 x 3mm",wt:0.551},
+{no:"80261",cat:"Square Tube",desc:"Square Tube 25 x 25 x 1.5mm",wt:0.381},
+{no:"80251",cat:"Square Tube",desc:"Square Tube 25 x 25 x 1.65mm",wt:0.417},
+{no:"80240",cat:"Square Tube",desc:"Square Tube 25 x 25 x 1.8mm",wt:0.451},
+{no:"80203",cat:"Square Tube",desc:"Square Tube 25 x 25 x 2mm",wt:0.500},
+{no:"80254",cat:"Square Tube",desc:"Square Tube 25 x 25 x 2.8mm",wt:0.671},
+{no:"80238",cat:"Square Tube",desc:"Square Tube 25 x 25 x 3mm",wt:0.713},
+{no:"80274",cat:"Square Tube",desc:"Square Tube 30 x 30 x 0.9mm",wt:0.283},
+{no:"80234",cat:"Square Tube",desc:"Square Tube 30 x 30 x 1mm",wt:0.313},
+{no:"80270",cat:"Square Tube",desc:"Square Tube 30 x 30 x 1.5mm",wt:0.462},
+{no:"80241",cat:"Square Tube",desc:"Square Tube 30 x 30 x 1.8mm",wt:0.548},
+{no:"80204",cat:"Square Tube",desc:"Square Tube 30 x 30 x 2mm",wt:0.605},
+{no:"80262",cat:"Square Tube",desc:"Square Tube 30 x 30 x 2.8mm",wt:0.823},
+{no:"80210",cat:"Square Tube",desc:"Square Tube 30 x 30 x 3mm",wt:0.875},
+{no:"80242",cat:"Square Tube",desc:"Square Tube 35 x 35 x 1.5mm",wt:0.542},
+{no:"80271",cat:"Square Tube",desc:"Square Tube 38 x 38 x 2mm",wt:0.778},
+{no:"85204",cat:"Square Tube",desc:"Square Tube 40 x 40 x 0.7mm",wt:0.297},
+{no:"80275",cat:"Square Tube",desc:"Square Tube 40 x 40 x 0.75mm",wt:0.318},
+{no:"80276",cat:"Square Tube",desc:"Square Tube 40 x 40 x 0.9mm",wt:0.380},
+{no:"80209",cat:"Square Tube",desc:"Square Tube 40 x 40 x 1mm",wt:0.422},
+{no:"80252",cat:"Square Tube",desc:"Square Tube 40 x 40 x 1.4mm",wt:0.584},
+{no:"80221",cat:"Square Tube",desc:"Square Tube 40 x 40 x 1.5mm",wt:0.624},
+{no:"80223",cat:"Square Tube",desc:"Square Tube 40 x 40 x 1.8mm",wt:0.745},
+{no:"80205",cat:"Square Tube",desc:"Square Tube 40 x 40 x 2mm",wt:0.821},
+{no:"80263",cat:"Square Tube",desc:"Square Tube 40 x 40 x 2.8mm",wt:1.125},
+{no:"80211",cat:"Square Tube",desc:"Square Tube 40 x 40 x 3mm",wt:1.200},
+{no:"80264",cat:"Square Tube",desc:"Square Tube 40 x 40 x 3.8mm",wt:1.486},
+{no:"80215",cat:"Square Tube",desc:"Square Tube 40 x 40 x 4mm",wt:1.556},
+{no:"80220",cat:"Square Tube",desc:"Square Tube 45 x 45 x 1.5mm",wt:0.705},
+{no:"80217",cat:"Square Tube",desc:"Square Tube 45 x 45 x 2mm",wt:0.929},
+{no:"80277",cat:"Square Tube",desc:"Square Tube 45 x 45 x 2.5mm",wt:1.148},
+{no:"80214",cat:"Square Tube",desc:"Square Tube 45 x 45 x 3mm",wt:1.361},
+{no:"85205",cat:"Square Tube",desc:"Square Tube 50 x 50 x 1.2mm",wt:0.632},
+{no:"80298",cat:"Square Tube",desc:"Square Tube 50 x 50 x 1.4mm",wt:0.735},
+{no:"80283",cat:"Square Tube",desc:"Square Tube 50 x 50 x 1.5mm",wt:0.786},
+{no:"80266",cat:"Square Tube",desc:"Square Tube 50 x 50 x 1.85mm",wt:0.962},
+{no:"80222",cat:"Square Tube",desc:"Square Tube 50 x 50 x 2mm",wt:1.037},
+{no:"80228",cat:"Square Tube",desc:"Square Tube 50 x 50 x 2.5mm",wt:1.283},
+{no:"80236",cat:"Square Tube",desc:"Square Tube 50 x 50 x 2.7mm",wt:1.379},
+{no:"80227",cat:"Square Tube",desc:"Square Tube 50 x 50 x 2.8mm",wt:1.427},
+{no:"80218",cat:"Square Tube",desc:"Square Tube 50 x 50 x 3mm",wt:1.523},
+{no:"80255",cat:"Square Tube",desc:"Square Tube 50 x 50 x 3.8mm",wt:1.896},
+{no:"80239",cat:"Square Tube",desc:"Square Tube 50 x 50 x 4mm",wt:1.987},
+{no:"85203",cat:"Square Tube",desc:"Square Tube 50 x 50 x 5mm",wt:2.430},
+{no:"80237",cat:"Square Tube",desc:"Square Tube 50 x 50 x 5.5mm",wt:2.643},
+{no:"80295",cat:"Square Tube",desc:"Square Tube 52 x 52 x 5mm",wt:2.538},
+{no:"80233",cat:"Square Tube",desc:"Square Tube 60 x 60 x 2mm",wt:1.252},
+{no:"80256",cat:"Square Tube",desc:"Square Tube 60 x 60 x 2.35mm",wt:1.463},
+{no:"80224",cat:"Square Tube",desc:"Square Tube 60 x 60 x 3mm",wt:1.847},
+{no:"80206",cat:"Square Tube",desc:"Square Tube 60 x 60 x 4mm",wt:2.420},
+{no:"80279-R",cat:"Square Tube",desc:"Square Tube 65 x 65 x 2.5mm",wt:1.678},
+{no:"80229",cat:"Square Tube",desc:"Square Tube 70 x 70 x 2mm",wt:1.470},
+{no:"80268",cat:"Square Tube",desc:"Square Tube 75 x 75 x 2mm",wt:1.577},
+{no:"80208",cat:"Square Tube",desc:"Square Tube 75 x 75 x 2.5mm",wt:1.958},
+{no:"80247",cat:"Square Tube",desc:"Square Tube 75 x 75 x 2.8mm",wt:2.183},
+{no:"80207",cat:"Square Tube",desc:"Square Tube 76 x 76 x 5mm",wt:3.834},
+{no:"80246",cat:"Square Tube",desc:"Square Tube 80 x 80 x 2mm",wt:1.684},
+{no:"80230",cat:"Square Tube",desc:"Square Tube 80 x 80 x 3mm",wt:2.495},
+{no:"80280",cat:"Square Tube",desc:"Square Tube 80 x 80 x 6mm",wt:4.795},
+{no:"80299",cat:"Square Tube",desc:"Square Tube 100 x 100 x 1.8mm",wt:1.909},
+{no:"80216",cat:"Square Tube",desc:"Square Tube 100 x 100 x 2mm",wt:2.117},
+{no:"80272",cat:"Square Tube",desc:"Square Tube 100 x 100 x 2.5mm",wt:2.633},
+{no:"80257",cat:"Square Tube",desc:"Square Tube 100 x 100 x 2.8mm",wt:2.939},
+{no:"80235",cat:"Square Tube",desc:"Square Tube 100 x 100 x 3mm",wt:3.143},
+{no:"80250",cat:"Square Tube",desc:"Square Tube 100 x 100 x 4.8mm",wt:4.935},
+{no:"80278",cat:"Square Tube",desc:"Square Tube 100 x 100 x 10mm",wt:9.720},
+{no:"80259",cat:"Square Tube",desc:"Square Tube 101.6 x 101.6 x 6.35mm",wt:6.532},
+{no:"80200",cat:"Square Tube",desc:"Square Tube 103 x 103 x 12.5mm",wt:12.220},
+{no:"85201",cat:"Square Tube",desc:"Square Tube 140 x 140 x 2.5mm",wt:3.713},
+{no:"80258",cat:"Square Tube",desc:"Square Tube 150 x 150 x 3mm",wt:4.763},
+{no:"80273",cat:"Square Tube",desc:"Square Tube 150 x 150 x 5mm",wt:7.830},
+{no:"80281",cat:"Square Tube",desc:"Square Tube 180 x 180 x 3mm",wt:5.735},
+{no:"85202",cat:"Square Tube",desc:"Square Tube 200 x 200 x 3mm",wt:6.383},
+{no:"80282",cat:"Square Tube",desc:"Square Tube 200 x 200 x 4mm",wt:8.467},
+
+/* RECTANGULAR TUBES */
+{no:"80520",cat:"Rect. Tube",desc:"Rect. Tube 13 x 10 x 1.5mm",wt:0.162},
+{no:"80381",cat:"Rect. Tube",desc:"Rect. Tube 20 x 10 x 1.5mm",wt:0.218},
+{no:"80334",cat:"Rect. Tube",desc:"Rect. Tube 25 x 15 x 2mm",wt:0.389},
+{no:"80491",cat:"Rect. Tube",desc:"Rect. Tube 28 x 15 x 2mm",wt:0.421},
+{no:"80457",cat:"Rect. Tube",desc:"Rect. Tube 30 x 20 x 2mm",wt:0.497},
+{no:"80516",cat:"Rect. Tube",desc:"Rect. Tube 36.3 x 15 x 1.5mm",wt:0.391},
+{no:"80479",cat:"Rect. Tube",desc:"Rect. Tube 39 x 15 x 1.6mm",wt:0.439},
+{no:"80459",cat:"Rect. Tube",desc:"Rect. Tube 40 x 10 x 1mm",wt:0.259},
+{no:"80374",cat:"Rect. Tube",desc:"Rect. Tube 40 x 15 x 1.5mm",wt:0.421},
+{no:"80504",cat:"Rect. Tube",desc:"Rect. Tube 40 x 20 x 0.75mm",wt:0.237},
+{no:"80530",cat:"Rect. Tube",desc:"Rect. Tube 40 x 20 x 0.85mm",wt:0.268},
+{no:"80493",cat:"Rect. Tube",desc:"Rect. Tube 40 x 20 x 0.9mm",wt:0.283},
+{no:"80375",cat:"Rect. Tube",desc:"Rect. Tube 40 x 20 x 1mm",wt:0.313},
+{no:"80370",cat:"Rect. Tube",desc:"Rect. Tube 40 x 20 x 1.2mm",wt:0.373},
+{no:"80540",cat:"Rect. Tube",desc:"Rect. Tube 40 x 20 x 1.3mm",wt:0.413},
+{no:"80326",cat:"Rect. Tube",desc:"Rect. Tube 40 x 20 x 1.5mm",wt:0.462},
+{no:"80303",cat:"Rect. Tube",desc:"Rect. Tube 40 x 20 x 1.8mm",wt:0.550},
+{no:"80322",cat:"Rect. Tube",desc:"Rect. Tube 40 x 20 x 2mm",wt:0.605},
+{no:"80324",cat:"Rect. Tube",desc:"Rect. Tube 40 x 20 x 2.5mm",wt:0.743},
+{no:"80399",cat:"Rect. Tube",desc:"Rect. Tube 40 x 20 x 2.8mm",wt:0.823},
+{no:"80323",cat:"Rect. Tube",desc:"Rect. Tube 40 x 20 x 3mm",wt:0.875},
+{no:"80437",cat:"Rect. Tube",desc:"Rect. Tube 40 x 25 x 2mm",wt:0.659},
+{no:"80472",cat:"Rect. Tube",desc:"Rect. Tube 40 x 26 x 3.2mm",wt:1.030},
+{no:"80450",cat:"Rect. Tube",desc:"Rect. Tube 40 x 30 x 2mm",wt:0.713},
+{no:"80366",cat:"Rect. Tube",desc:"Rect. Tube 40 x 30 x 3mm",wt:1.037},
+{no:"80480",cat:"Rect. Tube",desc:"Rect. Tube 45 x 15 x 1.6mm",wt:0.490},
+{no:"80458",cat:"Rect. Tube",desc:"Rect. Tube 45 x 25 x 1mm",wt:0.367},
+{no:"80460",cat:"Rect. Tube",desc:"Rect. Tube 50 x 15 x 1mm",wt:0.340},
+{no:"80409",cat:"Rect. Tube",desc:"Rect. Tube 50 x 20 x 1.8mm",wt:0.645},
+{no:"80339",cat:"Rect. Tube",desc:"Rect. Tube 50 x 24 x 2mm",wt:0.756},
+{no:"80337",cat:"Rect. Tube",desc:"Rect. Tube 50 x 25 x 1mm",wt:0.394},
+{no:"80410",cat:"Rect. Tube",desc:"Rect. Tube 50 x 25 x 1.8mm",wt:0.694},
+{no:"80319",cat:"Rect. Tube",desc:"Rect. Tube 50 x 25 x 2mm",wt:0.767},
+{no:"80519",cat:"Rect. Tube",desc:"Rect. Tube 50 x 25 x 2.5mm",wt:0.945},
+{no:"80302",cat:"Rect. Tube",desc:"Rect. Tube 50 x 25 x 3mm",wt:1.118},
+{no:"80468",cat:"Rect. Tube",desc:"Rect. Tube 50 x 25 x 4mm",wt:1.447},
+{no:"80475",cat:"Rect. Tube",desc:"Rect. Tube 50 x 30 x 2mm",wt:0.821},
+{no:"80442",cat:"Rect. Tube",desc:"Rect. Tube 50 x 30 x 3mm",wt:1.199},
+{no:"80305",cat:"Rect. Tube",desc:"Rect. Tube 50 x 35 x 3mm",wt:1.280},
+{no:"80371",cat:"Rect. Tube",desc:"Rect. Tube 50 x 40 x 2mm",wt:0.928},
+{no:"80482",cat:"Rect. Tube",desc:"Rect. Tube 50 x 40 x 3mm",wt:1.361},
+{no:"80538",cat:"Rect. Tube",desc:"Rect. Tube 50 x 70 x 2mm",wt:1.253},
+{no:"80537",cat:"Rect. Tube",desc:"Rect. Tube 52 x 20 x 2mm",wt:0.734},
+{no:"80496-R",cat:"Rect. Tube",desc:"Rect. Tube 54.4 x 32.5 x 3mm",wt:1.310},
+{no:"80478",cat:"Rect. Tube",desc:"Rect. Tube 55 x 35 x 3mm",wt:1.361},
+{no:"80388",cat:"Rect. Tube",desc:"Rect. Tube 60 x 20 x 1.5mm",wt:0.624},
+{no:"80332",cat:"Rect. Tube",desc:"Rect. Tube 60 x 20 x 2mm",wt:0.821},
+{no:"80427",cat:"Rect. Tube",desc:"Rect. Tube 60 x 30 x 1.4mm",wt:0.660},
+{no:"80422",cat:"Rect. Tube",desc:"Rect. Tube 60 x 30 x 1.8mm",wt:0.840},
+{no:"80373",cat:"Rect. Tube",desc:"Rect. Tube 60 x 30 x 2mm",wt:0.929},
+{no:"80333",cat:"Rect. Tube",desc:"Rect. Tube 60 x 30 x 3mm",wt:1.361},
+{no:"80382",cat:"Rect. Tube",desc:"Rect. Tube 60 x 40 x 2mm",wt:1.037},
+{no:"80341",cat:"Rect. Tube",desc:"Rect. Tube 63 x 24 x 2mm",wt:0.900},
+{no:"80344",cat:"Rect. Tube",desc:"Rect. Tube 63 x 37 x 2.5mm",wt:1.283},
+{no:"80461",cat:"Rect. Tube",desc:"Rect. Tube 63.5 x 38.1 x 0.95mm",wt:0.511},
+{no:"80306",cat:"Rect. Tube",desc:"Rect. Tube 65 x 25 x 3mm",wt:1.360},
+{no:"80308",cat:"Rect. Tube",desc:"Rect. Tube 65 x 50 x 3mm",wt:1.770},
+{no:"80483",cat:"Rect. Tube",desc:"Rect. Tube 68 x 16 x 1.1mm",wt:0.486},
+{no:"80345",cat:"Rect. Tube",desc:"Rect. Tube 70 x 25 x 1.4mm",wt:0.697},
+{no:"80372",cat:"Rect. Tube",desc:"Rect. Tube 70 x 25 x 3mm",wt:1.442},
+{no:"80420",cat:"Rect. Tube",desc:"Rect. Tube 70 x 40 x 3mm",wt:1.685},
+{no:"80481",cat:"Rect. Tube",desc:"Rect. Tube 70 x 40 x 4mm",wt:2.203},
+{no:"80432",cat:"Rect. Tube",desc:"Rect. Tube 75 x 20 x 1.7mm",wt:0.841},
+{no:"80470",cat:"Rect. Tube",desc:"Rect. Tube 75 x 25 x 1mm",wt:0.529},
+{no:"80347",cat:"Rect. Tube",desc:"Rect. Tube 75 x 25 x 2.5mm",wt:1.283},
+{no:"80495",cat:"Rect. Tube",desc:"Rect. Tube 75 x 35 x 1mm",wt:0.583},
+{no:"80350-R",cat:"Rect. Tube",desc:"Rect. Tube 75 x 35 x 3mm",wt:1.609},
+{no:"80438",cat:"Rect. Tube",desc:"Rect. Tube 75 x 35 x 3mm",wt:1.685},
+{no:"80307",cat:"Rect. Tube",desc:"Rect. Tube 75 x 50 x 3mm",wt:1.930},
+{no:"80492",cat:"Rect. Tube",desc:"Rect. Tube 78 x 38 x 0.8mm",wt:0.494},
+{no:"80348",cat:"Rect. Tube",desc:"Rect. Tube 78 x 38 x 1.1mm",wt:0.676},
+{no:"80463",cat:"Rect. Tube",desc:"Rect. Tube 80 x 15 x 0.9mm",wt:0.453},
+{no:"80546",cat:"Rect. Tube",desc:"Rect. Tube 80 x 20 x 0.7mm",wt:0.373},
+{no:"80443",cat:"Rect. Tube",desc:"Rect. Tube 80 x 20 x 1.2mm",wt:0.632},
+{no:"80320",cat:"Rect. Tube",desc:"Rect. Tube 80 x 20 x 2mm",wt:1.037},
+{no:"80430",cat:"Rect. Tube",desc:"Rect. Tube 80 x 25 x 2mm",wt:1.090},
+{no:"80511",cat:"Rect. Tube",desc:"Rect. Tube 80 x 40 x 0.75mm",wt:0.480},
+{no:"80378",cat:"Rect. Tube",desc:"Rect. Tube 80 x 40 x 1.1mm",wt:0.700},
+{no:"80379",cat:"Rect. Tube",desc:"Rect. Tube 80 x 40 x 1.4mm",wt:0.886},
+{no:"80525",cat:"Rect. Tube",desc:"Rect. Tube 80 x 40 x 1.5mm",wt:0.948},
+{no:"80397",cat:"Rect. Tube",desc:"Rect. Tube 80 x 40 x 1.8mm",wt:1.131},
+{no:"80390",cat:"Rect. Tube",desc:"Rect. Tube 80 x 40 x 2mm",wt:1.252},
+{no:"80396",cat:"Rect. Tube",desc:"Rect. Tube 80 x 40 x 2.5mm",wt:1.552},
+{no:"80400",cat:"Rect. Tube",desc:"Rect. Tube 80 x 40 x 2.8mm",wt:1.730},
+{no:"80311",cat:"Rect. Tube",desc:"Rect. Tube 80 x 40 x 3mm",wt:1.848},
+{no:"80356",cat:"Rect. Tube",desc:"Rect. Tube 80 x 40 x 4mm",wt:2.419},
+{no:"80455",cat:"Rect. Tube",desc:"Rect. Tube 80 x 40 x 4.5mm",wt:2.697},
+{no:"80321",cat:"Rect. Tube",desc:"Rect. Tube 80 x 50 x 2mm",wt:1.361},
+{no:"80301",cat:"Rect. Tube",desc:"Rect. Tube 80 x 50 x 3mm",wt:2.010},
+{no:"80513",cat:"Rect. Tube",desc:"Rect. Tube 80 x 50 x 4mm",wt:2.635},
+{no:"80435",cat:"Rect. Tube",desc:"Rect. Tube 90 x 25 x 2mm",wt:1.199},
+{no:"80487",cat:"Rect. Tube",desc:"Rect. Tube 90 x 50 x 1.2mm",wt:0.891},
+{no:"80531",cat:"Rect. Tube",desc:"Rect. Tube 95 x 35 x 1mm",wt:0.691},
+{no:"80328",cat:"Rect. Tube",desc:"Rect. Tube 98 x 40 x 2mm",wt:1.447},
+{no:"80503",cat:"Rect. Tube",desc:"Rect. Tube 100 x 15 x 0.75mm",wt:0.460},
+{no:"80462",cat:"Rect. Tube",desc:"Rect. Tube 100 x 15 x 0.9mm",wt:0.550},
+{no:"80355",cat:"Rect. Tube",desc:"Rect. Tube 100 x 15 x 1.35mm",wt:0.819},
+{no:"80545",cat:"Rect. Tube",desc:"Rect. Tube 100 x 20 x 0.7mm",wt:0.448},
+{no:"80467",cat:"Rect. Tube",desc:"Rect. Tube 100 x 20 x 0.9mm",wt:0.574},
+{no:"80376",cat:"Rect. Tube",desc:"Rect. Tube 100 x 20 x 1.1mm",wt:0.700},
+{no:"80406",cat:"Rect. Tube",desc:"Rect. Tube 100 x 20 x 1.4mm",wt:0.887},
+{no:"80312",cat:"Rect. Tube",desc:"Rect. Tube 100 x 20 x 1.6mm",wt:1.009},
+{no:"80488",cat:"Rect. Tube",desc:"Rect. Tube 100 x 20 x 1.8mm",wt:1.131},
+{no:"80404",cat:"Rect. Tube",desc:"Rect. Tube 100 x 20 x 2mm",wt:1.253},
+{no:"80514",cat:"Rect. Tube",desc:"Rect. Tube 100 x 25 x 2mm",wt:1.307},
+{no:"80512",cat:"Rect. Tube",desc:"Rect. Tube 100 x 25 x 4mm",wt:2.527},
+{no:"80313",cat:"Rect. Tube",desc:"Rect. Tube 100 x 30 x 2mm",wt:1.361},
+{no:"80407",cat:"Rect. Tube",desc:"Rect. Tube 100 x 30 x 2.5mm",wt:1.688},
+{no:"80529",cat:"Rect. Tube",desc:"Rect. Tube 100 x 40 x 1mm",wt:0.745},
+{no:"80377",cat:"Rect. Tube",desc:"Rect. Tube 100 x 40 x 1.1mm",wt:0.818},
+{no:"80447",cat:"Rect. Tube",desc:"Rect. Tube 100 x 40 x 1.2mm",wt:0.892},
+{no:"80309",cat:"Rect. Tube",desc:"Rect. Tube 100 x 40 x 1.4mm",wt:1.040},
+{no:"80413",cat:"Rect. Tube",desc:"Rect. Tube 100 x 40 x 1.8mm",wt:1.326},
+{no:"80383",cat:"Rect. Tube",desc:"Rect. Tube 100 x 40 x 2mm",wt:1.468},
+{no:"80310",cat:"Rect. Tube",desc:"Rect. Tube 100 x 40 x 3mm",wt:2.171},
+{no:"80314",cat:"Rect. Tube",desc:"Rect. Tube 100 x 45 x 2mm",wt:1.523},
+{no:"80433",cat:"Rect. Tube",desc:"Rect. Tube 100 x 45 x 3mm",wt:2.252},
+{no:"80494",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 1mm",wt:0.799},
+{no:"80367",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 1.2mm",wt:0.957},
+{no:"80539",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 1.4mm",wt:1.113},
+{no:"80408",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 1.6mm",wt:1.269},
+{no:"80398",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 1.85mm",wt:1.462},
+{no:"80316",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 2mm",wt:1.577},
+{no:"80428",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 2.35mm",wt:1.850},
+{no:"80315",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 2.5mm",wt:1.960},
+{no:"80384",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 2.8mm",wt:2.183},
+{no:"80336",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 3mm",wt:2.333},
+{no:"80411",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 3.3mm",wt:2.555},
+{no:"80405",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 3.45mm",wt:2.666},
+{no:"80330",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 3.5mm",wt:2.703},
+{no:"80490",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 4mm",wt:3.067},
+{no:"80429",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 4.8mm",wt:3.640},
+{no:"80365",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 5mm",wt:3.780},
+{no:"80353",cat:"Rect. Tube",desc:"Rect. Tube 100 x 50 x 8mm",wt:5.789},
+{no:"80394",cat:"Rect. Tube",desc:"Rect. Tube 100 x 60 x 3mm",wt:2.495},
+{no:"80426",cat:"Rect. Tube",desc:"Rect. Tube 100 x 60 x 3.8mm",wt:3.127},
+{no:"80331",cat:"Rect. Tube",desc:"Rect. Tube 100 x 60 x 4mm",wt:3.283},
+{no:"80434",cat:"Rect. Tube",desc:"Rect. Tube 100 x 75 x 3mm",wt:2.738},
+{no:"80477",cat:"Rect. Tube",desc:"Rect. Tube 100 x 80 x 2.5mm",wt:2.363},
+{no:"80412",cat:"Rect. Tube",desc:"Rect. Tube 100 x 80 x 3.8mm",wt:3.540},
+{no:"80506",cat:"Rect. Tube",desc:"Rect. Tube 115 x 25 x 1.5mm",wt:1.110},
+{no:"80507",cat:"Rect. Tube",desc:"Rect. Tube 120 x 25 x 1.5mm",wt:1.150},
+{no:"80380",cat:"Rect. Tube",desc:"Rect. Tube 120 x 40 x 2mm",wt:1.684},
+{no:"80500",cat:"Rect. Tube",desc:"Rect. Tube 120 x 40 x 4mm",wt:3.283},
+{no:"80354",cat:"Rect. Tube",desc:"Rect. Tube 120 x 50 x 3mm",wt:2.657},
+{no:"80445",cat:"Rect. Tube",desc:"Rect. Tube 120 x 50 x 3.8mm",wt:3.332},
+{no:"80521",cat:"Rect. Tube",desc:"Rect. Tube 120 x 60 x 1.6mm",wt:1.528},
+{no:"80419",cat:"Rect. Tube",desc:"Rect. Tube 120 x 60 x 3mm",wt:2.819},
+{no:"80456",cat:"Rect. Tube",desc:"Rect. Tube 120 x 60 x 4mm",wt:3.715},
+{no:"80304",cat:"Rect. Tube",desc:"Rect. Tube 125 x 20 x 2mm",wt:1.523},
+{no:"80486-R",cat:"Rect. Tube",desc:"Rect. Tube 127.6 x 49 x 2.2mm",wt:2.046},
+{no:"80509",cat:"Rect. Tube",desc:"Rect. Tube 130 x 15 x 2mm",wt:1.523},
+{no:"80510",cat:"Rect. Tube",desc:"Rect. Tube 140 x 40 x 2mm",wt:1.901},
+{no:"80417",cat:"Rect. Tube",desc:"Rect. Tube 140 x 50 x 2mm",wt:2.009},
+{no:"80452",cat:"Rect. Tube",desc:"Rect. Tube 150 x 20 x 1.6mm",wt:1.441},
+{no:"80421",cat:"Rect. Tube",desc:"Rect. Tube 150 x 20 x 2mm",wt:1.793},
+{no:"80518",cat:"Rect. Tube",desc:"Rect. Tube 150 x 25 x 4mm",wt:3.607},
+{no:"80342",cat:"Rect. Tube",desc:"Rect. Tube 150 x 50 x 2mm",wt:2.117},
+{no:"80466",cat:"Rect. Tube",desc:"Rect. Tube 150 x 50 x 2.4mm",wt:2.530},
+{no:"80387",cat:"Rect. Tube",desc:"Rect. Tube 150 x 50 x 3mm",wt:3.143},
+{no:"80515",cat:"Rect. Tube",desc:"Rect. Tube 150 x 50 x 4mm",wt:4.147},
+{no:"80508",cat:"Rect. Tube",desc:"Rect. Tube 150 x 50 x 5mm",wt:5.130},
+{no:"80424",cat:"Rect. Tube",desc:"Rect. Tube 150 x 60 x 4mm",wt:4.363},
+{no:"80542",cat:"Rect. Tube",desc:"Rect. Tube 150 x 60 x 8mm",wt:8.381},
+{no:"80502",cat:"Rect. Tube",desc:"Rect. Tube 150 x 75 x 2mm",wt:2.387},
+{no:"80414",cat:"Rect. Tube",desc:"Rect. Tube 150 x 75 x 3mm",wt:3.548},
+{no:"80418",cat:"Rect. Tube",desc:"Rect. Tube 150 x 75 x 5mm",wt:5.805},
+{no:"80501",cat:"Rect. Tube",desc:"Rect. Tube 150 x 80 x 2mm",wt:2.441},
+{no:"80489",cat:"Rect. Tube",desc:"Rect. Tube 150 x 80 x 2.5mm",wt:3.038},
+{no:"80485",cat:"Rect. Tube",desc:"Rect. Tube 150 x 85 x 10mm",wt:11.610},
+{no:"80526",cat:"Rect. Tube",desc:"Rect. Tube 150 x 100 x 2mm",wt:2.657},
+{no:"80528",cat:"Rect. Tube",desc:"Rect. Tube 150 x 100 x 2.4mm",wt:3.178},
+{no:"80389",cat:"Rect. Tube",desc:"Rect. Tube 150 x 100 x 3mm",wt:3.953},
+{no:"80498",cat:"Rect. Tube",desc:"Rect. Tube 150 x 100 x 5mm",wt:6.480},
+{no:"80524",cat:"Rect. Tube",desc:"Rect. Tube 150 x 100 x 6mm",wt:7.711},
+{no:"80449",cat:"Rect. Tube",desc:"Rect. Tube 160 x 80 x 2mm",wt:2.549},
+{no:"80416",cat:"Rect. Tube",desc:"Rect. Tube 183.5 x 53.5 x 4.5mm",wt:5.540},
+{no:"80517",cat:"Rect. Tube",desc:"Rect. Tube 200 x 25 x 4mm",wt:4.687},
+{no:"80439",cat:"Rect. Tube",desc:"Rect. Tube 200 x 33 x 2mm",wt:2.473},
+{no:"80402",cat:"Rect. Tube",desc:"Rect. Tube 200 x 50 x 2mm",wt:2.657},
+{no:"80451",cat:"Rect. Tube",desc:"Rect. Tube 200 x 50 x 2.2mm",wt:2.918},
+{no:"80401",cat:"Rect. Tube",desc:"Rect. Tube 200 x 50 x 3mm",wt:3.953},
+{no:"80527",cat:"Rect. Tube",desc:"Rect. Tube 200 x 60 x 3mm",wt:4.115},
+{no:"80541",cat:"Rect. Tube",desc:"Rect. Tube 200 x 70 x 3mm",wt:4.277},
+{no:"80393",cat:"Rect. Tube",desc:"Rect. Tube 200 x 80 x 3mm",wt:4.439},
+{no:"80444",cat:"Rect. Tube",desc:"Rect. Tube 200 x 100 x 3mm",wt:4.763},
+{no:"80431",cat:"Rect. Tube",desc:"Rect. Tube 200 x 100 x 4mm",wt:6.307},
+{no:"80395",cat:"Rect. Tube",desc:"Rect. Tube 200 x 100 x 6mm",wt:9.331},
+{no:"80532",cat:"Rect. Tube",desc:"Rect. Tube 200 x 150 x 3mm",wt:5.573},
+{no:"80535",cat:"Rect. Tube",desc:"Rect. Tube 203.2 x 50.8 x 3mm",wt:4.018},
+{no:"80522",cat:"Rect. Tube",desc:"Rect. Tube 220 x 50 x 2mm",wt:2.873},
+{no:"80536",cat:"Rect. Tube",desc:"Rect. Tube 240 x 50 x 2mm",wt:3.089},
+{no:"80446",cat:"Rect. Tube",desc:"Rect. Tube 250 x 50 x 2.8mm",wt:4.451},
+{no:"80505",cat:"Rect. Tube",desc:"Rect. Tube 250 x 75 x 3mm",wt:5.168},
+{no:"80547",cat:"Rect. Tube",desc:"Rect. Tube 250 x 100 x 3mm",wt:5.573},
+{no:"80533",cat:"Rect. Tube",desc:"Rect. Tube 300 x 100 x 3mm",wt:6.383},
+{no:"80548",cat:"Rect. Tube",desc:"Rect. Tube 300 x 150 x 3mm",wt:7.193}
+];
+
+/* ============ Common Dropdown Values ============ */
+const ALLOYS  = ["6063","6061","6082","6005","6005A","6060","1050","1100"];
+const TEMPERS = ["T5","T6","T4","T1","T52","T66","O","H14"];
+const FINISHES= ["Mill Finish","Anodized Natural","Anodized Bronze","Anodized Black","Anodized Gold","Powder Coated White","Powder Coated Black","Powder Coated Grey","Wood Finish","Custom"];
+
+/* ============ State & Helpers ============ */
+const $ = id => document.getElementById(id);
+const itemsBody = $("itemsBody");
+
+function formatDate(d){
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const yyyy = d.getFullYear();
+  return `${dd}/${mm}/${yyyy}`;
+}
+function refStamp(d){
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const dd = String(d.getDate()).padStart(2,'0');
+  return `LPO-${yyyy}${mm}${dd}-A`;
+}
+
+const today = new Date();
+$("docDate").value = formatDate(today);
+$("docRef").value = refStamp(today);
+
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove("show"),2200);
+}
+
+/* ============ Row Management ============ */
+let rowCounter = 0;
+
+function buildSelectOptions(values, selected){
+  return values.map(v => `<option value="${v}"${v===selected?" selected":""}>${v}</option>`).join("");
+}
+
+function makeRow(){
+  rowCounter++;
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td class="sn"></td>
+    <td class="section-cell">
+      <input class="section-input" type="text" placeholder="e.g. 70015" autocomplete="off">
+      <div class="dropdown"></div>
+    </td>
+    <td class="desc section-cell">
+      <input class="desc-input" type="text" placeholder="Search by description (e.g. flat 50 x 5)" autocomplete="off">
+      <div class="dropdown"></div>
+    </td>
+    <td>
+      <select class="temper-input">
+        <option value="">-</option>
+        ${buildSelectOptions(TEMPERS,"T6")}
+      </select>
+    </td>
+    <td>
+      <select class="alloy-input">
+        <option value="">-</option>
+        ${buildSelectOptions(ALLOYS,"6063")}
+      </select>
+    </td>
+    <td>
+      <select class="finish-input">
+        <option value="">-</option>
+        ${buildSelectOptions(FINISHES,"Mill Finish")}
+      </select>
+    </td>
+    <td class="len"><input class="len-input" type="number" step="0.001" min="0" value="6.000"></td>
+    <td class="wt"><input class="wt-input" type="number" step="0.001" min="0" placeholder="0.000"></td>
+    <td class="qty"><input class="qty-input" type="number" step="1" min="0" placeholder="0"></td>
+    <td class="total-wt">0.000</td>
+    <td class="actions"><button class="del-btn" title="Delete row">×</button></td>
+  `;
+  itemsBody.appendChild(tr);
+  wireRow(tr);
+  renumber();
+  return tr;
+}
+
+function wireRow(tr){
+  const sectionInput = tr.querySelector(".section-input");
+  const sectionDropdown = tr.querySelectorAll(".dropdown")[0];
+  const descInput = tr.querySelector(".desc-input");
+  const descDropdown = tr.querySelectorAll(".dropdown")[1];
+  const wtInput = tr.querySelector(".wt-input");
+  const lenInput = tr.querySelector(".len-input");
+  const qtyInput = tr.querySelector(".qty-input");
+  const totalCell = tr.querySelector(".total-wt");
+  const delBtn = tr.querySelector(".del-btn");
+
+  function recalc(){
+    const len = parseFloat(lenInput.value) || 0;
+    const wt = parseFloat(wtInput.value) || 0;
+    const qty = parseFloat(qtyInput.value) || 0;
+    const total = len * wt * qty;
+    totalCell.textContent = total.toFixed(3);
+    updateGrandTotal();
+  }
+
+  [lenInput,wtInput,qtyInput].forEach(el=>el.addEventListener("input",recalc));
+
+  function fillFromProfile(p){
+    sectionInput.value = p.no;
+    descInput.value = p.desc;
+    wtInput.value = p.wt;
+    recalc();
+  }
+
+  function showDropdown(dropdown, matches){
+    if(!matches.length){
+      dropdown.innerHTML = '<div class="empty">No matching profile</div>';
+      dropdown.classList.add("open");
+      return;
+    }
+    dropdown.innerHTML = matches.slice(0,40).map(p =>
+      `<div class="item" data-no="${p.no}"><span class="no">${p.no}</span>${p.desc} <span class="cat">[${p.cat}, ${p.wt} kg/m]</span></div>`
+    ).join("");
+    dropdown.classList.add("open");
+    dropdown.querySelectorAll(".item").forEach(it=>{
+      it.addEventListener("mousedown",e=>{
+        e.preventDefault();
+        const pool = window.__lookupProfiles ? window.__lookupProfiles() : PROFILES;
+        const p = pool.find(x => x.no === it.dataset.no);
+        if(p) fillFromProfile(p);
+        dropdown.classList.remove("open");
+        lenInput.focus();
+      });
+    });
+  }
+
+  function wireSearchInput(input, dropdown, mode){
+    input.addEventListener("input",()=>{
+      const q = input.value.trim().toLowerCase();
+      if(!q){dropdown.classList.remove("open");return}
+      const matches = (window.__lookupProfiles ? window.__lookupProfiles() : PROFILES).filter(p => {
+        if(mode === "section"){
+          return p.no.toLowerCase().includes(q) ||
+                 p.desc.toLowerCase().includes(q) ||
+                 p.cat.toLowerCase().includes(q);
+        } else {
+          return p.desc.toLowerCase().includes(q) ||
+                 p.cat.toLowerCase().includes(q);
+        }
+      });
+      showDropdown(dropdown, matches);
+    });
+    input.addEventListener("focus",()=>{
+      if(input.value.trim()) input.dispatchEvent(new Event("input"));
+    });
+    input.addEventListener("blur",()=>{
+      setTimeout(()=>dropdown.classList.remove("open"),200);
+    });
+  }
+
+  wireSearchInput(sectionInput, sectionDropdown, "section");
+  wireSearchInput(descInput, descDropdown, "desc");
+
+  delBtn.addEventListener("click",()=>{
+    if(itemsBody.children.length>1){
+      tr.remove();
+      renumber();
+      updateGrandTotal();
+    } else {
+      sectionInput.value="";descInput.value="";
+      wtInput.value="";lenInput.value="";qtyInput.value="";
+      totalCell.textContent="0.000";
+      updateGrandTotal();
+    }
+  });
+}
+
+function renumber(){
+  Array.from(itemsBody.children).forEach((tr,i)=>{
+    tr.querySelector(".sn").textContent = (i+1);
+  });
+}
+
+function updateGrandTotal(){
+  let total = 0;
+  itemsBody.querySelectorAll(".total-wt").forEach(c=>{
+    total += parseFloat(c.textContent) || 0;
+  });
+  $("grandTotal").textContent = total.toFixed(3);
+}
+
+/* ============ Toolbar Actions ============ */
+$("addRowBtn").addEventListener("click",()=>{
+  const tr = makeRow();
+  tr.querySelector(".section-input").focus();
+});
+
+$("btnNew").addEventListener("click",()=>{
+  if(!confirm("Clear all rows and start a new LPO?"))return;
+  itemsBody.innerHTML="";
+  makeRow();
+  const d = new Date();
+  $("docDate").value = formatDate(d);
+  $("docRef").value = refStamp(d);
+  $("remarks").value="";
+  updateGrandTotal();
+});
+
+function collectRows(){
+  return Array.from(itemsBody.children).map((tr,i)=>({
+    sn: i+1,
+    no: tr.querySelector(".section-input").value.trim(),
+    desc: tr.querySelector(".desc-input").value.trim(),
+    temper: tr.querySelector(".temper-input").value,
+    alloy: tr.querySelector(".alloy-input").value,
+    finish: tr.querySelector(".finish-input").value,
+    len: parseFloat(tr.querySelector(".len-input").value)||0,
+    wt: parseFloat(tr.querySelector(".wt-input").value)||0,
+    qty: parseFloat(tr.querySelector(".qty-input").value)||0,
+    total: parseFloat(tr.querySelector(".total-wt").textContent)||0
+  })).filter(r => r.no || r.desc || r.qty);
+}
+
+function buildCSV(){
+  const rows = collectRows();
+  const header = ["S.N","Section No.","Description","Temper","Alloy","Finish","Cut Length (M)","Est. Wt/Mtr (kg)","Quantity (pcs)","Total Wt (kg)"];
+  const esc = v => {
+    const s = String(v??"");
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+  };
+  const lines = [header.map(esc).join(",")];
+  rows.forEach(r=>{
+    lines.push([r.sn,r.no,r.desc,r.temper,r.alloy,r.finish,r.len.toFixed(3),r.wt.toFixed(3),r.qty,r.total.toFixed(3)].map(esc).join(","));
+  });
+  const grand = rows.reduce((s,r)=>s+r.total,0);
+  lines.push(`,,,,,,,,Total:,${grand.toFixed(3)}`);
+  return lines.join("\n");
+}
+
+function buildShareText(){
+  const rows = collectRows();
+  const grand = rows.reduce((s,r)=>s+r.total,0);
+  let txt = `*LOCAL PURCHASE ORDER*\n`;
+  txt += `Ref: ${$("docRef").value}\n`;
+  txt += `Date: ${$("docDate").value}\n`;
+  txt += `From: Al Sahlawi Bldg. Metal Const. Ind. Factory LLC\n`;
+  const supName = $("sup_name").value.trim();
+  const supContact = $("sup_contact").value.trim();
+  const supPhone = $("sup_phone").value.trim();
+  txt += `To: ${supName}${supContact?` (${supContact}`:""}${supContact&&supPhone?`, ${supPhone}`:supPhone?` (${supPhone}`:""}${supContact||supPhone?")":""}\n\n`;
+  txt += `Please supply:\n`;
+  rows.forEach(r=>{
+    txt += `${r.sn}. ${r.no} — ${r.desc}\n`;
+    txt += `   Alloy ${r.alloy||"-"}, Temper ${r.temper||"-"}, ${r.finish||"-"}\n`;
+    txt += `   Cut Len: ${r.len}m | Wt/m: ${r.wt}kg | Qty: ${r.qty} pcs | Total: ${r.total.toFixed(3)} kg\n`;
+  });
+  txt += `\n*TOTAL EST. WEIGHT: ${grand.toFixed(3)} kg*\n`;
+  const remarks = $("remarks").value.trim();
+  if(remarks) txt += `\nRemarks: ${remarks}\n`;
+  return txt;
+}
+
+$("btnCSV").addEventListener("click",async()=>{
+  const csv = buildCSV();
+  try{
+    await navigator.clipboard.writeText(csv);
+    toast("CSV copied to clipboard — paste into Excel / Sheets / WhatsApp");
+  }catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = csv;document.body.appendChild(ta);ta.select();
+    document.execCommand("copy");ta.remove();
+    toast("CSV copied to clipboard");
+  }
+});
+
+$("btnPDF").addEventListener("click",()=>{
+  window.print();
+});
+
+$("btnShare").addEventListener("click",async()=>{
+  const text = buildShareText();
+  const title = `LPO ${$("docRef").value} — Al Sahlawi Aluminum`;
+  if(navigator.share){
+    try{
+      await navigator.share({title, text});
+      return;
+    }catch(e){
+      if(e.name === "AbortError") return;
+    }
+  }
+  try{
+    await navigator.clipboard.writeText(text);
+    toast("Share menu unavailable here — LPO text copied to clipboard. Paste into WhatsApp, email, etc.");
+  }catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text;document.body.appendChild(ta);ta.select();
+    document.execCommand("copy");ta.remove();
+    toast("LPO text copied to clipboard");
+  }
+});
+
+/* ============ Custom Profile Database (Admin) ============ */
+const LS_PROFILES = "lpo_custom_profiles";
+const LS_PASSWORD = "lpo_admin_password_hash";
+const DEFAULT_PASSWORD = "sahlawi";
+
+function loadCustomProfiles(){
+  try{ return JSON.parse(localStorage.getItem(LS_PROFILES) || "[]"); }
+  catch(e){ return []; }
+}
+function saveCustomProfiles(arr){
+  localStorage.setItem(LS_PROFILES, JSON.stringify(arr));
+}
+
+/* Combined view used by search */
+function allProfiles(){
+  return PROFILES.concat(loadCustomProfiles());
+}
+
+/* Override the row search to use combined list */
+window.__lookupProfiles = allProfiles;
+
+/* Replace the PROFILES.filter inside wireRow's search with allProfiles() */
+/* (handled by patching: we just expose allProfiles globally and update wireRow logic) */
+
+/* ============ Password (simple hash) ============ */
+async function hash(str){
+  const buf = new TextEncoder().encode(str);
+  const h = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function checkPassword(input){
+  let stored = localStorage.getItem(LS_PASSWORD);
+  if(!stored){
+    stored = await hash(DEFAULT_PASSWORD);
+    localStorage.setItem(LS_PASSWORD, stored);
+  }
+  return (await hash(input)) === stored;
+}
+async function setPassword(newPw){
+  localStorage.setItem(LS_PASSWORD, await hash(newPw));
+}
+
+let adminUnlocked = false;
+
+/* ============ Admin UI Wiring ============ */
+const adminPanel = $("adminPanel");
+
+$("btnAdmin").addEventListener("click", async ()=>{
+  if(adminUnlocked){
+    adminPanel.classList.toggle("open");
+    return;
+  }
+  const pw = prompt("Enter admin password:\n(Default is 'sahlawi' — change it from inside the panel)");
+  if(pw === null) return;
+  if(await checkPassword(pw)){
+    adminUnlocked = true;
+    adminPanel.classList.add("open");
+    refreshCustomList();
+    toast("Admin panel unlocked");
+  } else {
+    toast("Incorrect password");
+  }
+});
+
+$("btnLock").addEventListener("click",()=>{
+  adminUnlocked = false;
+  adminPanel.classList.remove("open");
+  toast("Admin panel locked");
+});
+
+$("btnChangePw").addEventListener("click", async ()=>{
+  const cur = prompt("Enter current password:");
+  if(cur === null) return;
+  if(!(await checkPassword(cur))){ toast("Incorrect current password"); return; }
+  const np = prompt("Enter new password (min 4 chars):");
+  if(np === null || np.length < 4){ toast("Cancelled or too short"); return; }
+  const np2 = prompt("Confirm new password:");
+  if(np !== np2){ toast("Passwords don't match"); return; }
+  await setPassword(np);
+  toast("Password changed");
+});
+
+/* Multi-row staging for bulk manual entry */
+const stagingBody = $("stagingBody");
+
+function makeStagingRow(focus){
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><input class="stg-no" type="text" placeholder="e.g. 70999"></td>
+    <td><input class="stg-cat" type="text" placeholder="Flat Bar / Custom..." list="catList" value="Custom"></td>
+    <td><input class="stg-desc" type="text" placeholder="e.g. Flat Bar 50 x 5mm"></td>
+    <td><input class="stg-wt" type="number" step="0.001" min="0" placeholder="0.000"></td>
+    <td style="text-align:center"><button class="rm" title="Remove row">×</button></td>
+  `;
+  stagingBody.appendChild(tr);
+  tr.querySelector(".rm").addEventListener("click",()=>{
+    if(stagingBody.children.length > 1) tr.remove();
+    else tr.querySelectorAll("input").forEach(i=>{i.value=i.classList.contains("stg-cat")?"Custom":""});
+  });
+  /* Tab on the last (Wt) cell of the last row auto-adds a new row */
+  tr.querySelector(".stg-wt").addEventListener("keydown",e=>{
+    if(e.key === "Tab" && !e.shiftKey && tr === stagingBody.lastElementChild){
+      e.preventDefault();
+      const newTr = makeStagingRow();
+      newTr.querySelector(".stg-no").focus();
+    }
+  });
+  if(focus) tr.querySelector(".stg-no").focus();
+  return tr;
+}
+
+$("btnAddStagingRow").addEventListener("click",()=>makeStagingRow(true));
+
+$("btnClearStaging").addEventListener("click",()=>{
+  if(!confirm("Clear all staging rows? Unsaved entries will be lost.")) return;
+  stagingBody.innerHTML = "";
+  makeStagingRow();
+});
+
+$("btnSaveStaging").addEventListener("click",()=>{
+  const rows = Array.from(stagingBody.children);
+  const arr = loadCustomProfiles();
+  const existing = new Set(allProfiles().map(p => p.no.toLowerCase()));
+  let added = 0, skipped = 0, duplicates = [];
+
+  for(const tr of rows){
+    const no = tr.querySelector(".stg-no").value.trim();
+    const cat = tr.querySelector(".stg-cat").value.trim() || "Custom";
+    const desc = tr.querySelector(".stg-desc").value.trim();
+    const wt = parseFloat(tr.querySelector(".stg-wt").value);
+    if(!no && !desc && !(wt>0)){ continue; }
+    if(!no || !desc || !(wt>0)){ skipped++; continue; }
+    if(existing.has(no.toLowerCase())){ duplicates.push(no); skipped++; continue; }
+    arr.push({no, cat, desc, wt});
+    existing.add(no.toLowerCase());
+    added++;
+  }
+
+  if(duplicates.length && !confirm(`${added} new profile(s) ready to save.\n\n${duplicates.length} duplicate section no(s) will be SKIPPED: ${duplicates.slice(0,5).join(", ")}${duplicates.length>5?"...":""}\n\nContinue?`)){
+    return;
+  }
+  if(!added){
+    toast(skipped ? `No valid rows (${skipped} skipped). Each row needs Section No., Description, and Weight.` : "Nothing to save — staging is empty.");
+    return;
+  }
+  saveCustomProfiles(arr);
+  stagingBody.innerHTML = "";
+  makeStagingRow();
+  refreshCustomList();
+  toast(`Saved ${added} profile(s)${skipped?`, skipped ${skipped}`:""}`);
+});
+
+/* Start with 3 blank staging rows */
+for(let i=0;i<3;i++) makeStagingRow();
+
+/* CSV import */
+function parseCSV(text){
+  const rows = [];
+  const lines = text.split(/\r?\n/);
+  for(const line of lines){
+    if(!line.trim()) continue;
+    const cells = [];
+    let cur = "", inQ = false;
+    for(let i=0;i<line.length;i++){
+      const ch = line[i];
+      if(inQ){
+        if(ch === '"' && line[i+1] === '"'){cur+='"';i++;}
+        else if(ch === '"') inQ = false;
+        else cur += ch;
+      } else {
+        if(ch === '"') inQ = true;
+        else if(ch === ',') {cells.push(cur);cur="";}
+        else cur += ch;
+      }
+    }
+    cells.push(cur);
+    rows.push(cells.map(c=>c.trim()));
+  }
+  return rows;
+}
+
+function importCSVText(text){
+  const rows = parseCSV(text);
+  if(!rows.length){ toast("CSV is empty"); return; }
+  let start = 0;
+  const first = rows[0].map(c=>c.toLowerCase());
+  if(first.some(c => c.includes("section") || c.includes("description") || c.includes("weight"))){
+    start = 1;
+  }
+  const arr = loadCustomProfiles();
+  let added = 0, skipped = 0;
+  for(let i=start;i<rows.length;i++){
+    const r = rows[i];
+    if(r.length < 3) { skipped++; continue; }
+    const no = r[0]; const cat = r[1] || "Custom"; const desc = r[2];
+    const wt = parseFloat(r[3]);
+    if(!no || !desc || !(wt > 0)){ skipped++; continue; }
+    arr.push({no, cat, desc, wt});
+    added++;
+  }
+  saveCustomProfiles(arr);
+  refreshCustomList();
+  toast(`Imported ${added} profile(s)${skipped?`, skipped ${skipped}`:""}`);
+}
+
+const csvDrop = $("csvDrop");
+const csvFile = $("csvFile");
+csvFile.addEventListener("change",()=>{
+  const f = csvFile.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = e => importCSVText(e.target.result);
+  reader.readAsText(f);
+  csvFile.value = "";
+});
+csvDrop.addEventListener("dragover",e=>{e.preventDefault();csvDrop.classList.add("dragging")});
+csvDrop.addEventListener("dragleave",()=>csvDrop.classList.remove("dragging"));
+csvDrop.addEventListener("drop",e=>{
+  e.preventDefault();csvDrop.classList.remove("dragging");
+  const f = e.dataTransfer.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => importCSVText(ev.target.result);
+  reader.readAsText(f);
+});
+
+/* Custom list table */
+function refreshCustomList(){
+  const arr = loadCustomProfiles();
+  const list = $("customList");
+  $("customCount").textContent = arr.length ? `(${arr.length})` : "";
+  if(!arr.length){
+    list.innerHTML = '<div class="admin-empty">No custom profiles added yet</div>';
+    return;
+  }
+  list.innerHTML = `
+    <table>
+      <thead><tr><th>Section No.</th><th>Category</th><th>Description</th><th style="text-align:right">Wt (kg/m)</th><th></th></tr></thead>
+      <tbody>
+        ${arr.map((p,i)=>`
+          <tr>
+            <td><strong>${p.no}</strong></td>
+            <td>${p.cat}</td>
+            <td>${p.desc}</td>
+            <td style="text-align:right">${p.wt}</td>
+            <td><button class="rm" data-i="${i}" title="Remove">×</button></td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+  list.querySelectorAll(".rm").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const i = parseInt(b.dataset.i);
+      const arr2 = loadCustomProfiles();
+      if(!confirm(`Remove profile ${arr2[i].no} — ${arr2[i].desc}?`)) return;
+      arr2.splice(i,1);
+      saveCustomProfiles(arr2);
+      refreshCustomList();
+    });
+  });
+}
+
+/* Export / Import JSON */
+$("btnExport").addEventListener("click",()=>{
+  const arr = loadCustomProfiles();
+  const blob = new Blob([JSON.stringify(arr,null,2)],{type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `lpo-custom-profiles-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(`Exported ${arr.length} profile(s)`);
+});
+
+$("btnImport").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",()=>{
+  const f = $("importFile").files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const data = JSON.parse(e.target.result);
+      if(!Array.isArray(data)) throw new Error("Not an array");
+      const merge = confirm(`Import ${data.length} profile(s)?\n\nOK = ADD to existing custom profiles\nCancel = REPLACE all custom profiles`);
+      const arr = merge ? loadCustomProfiles().concat(data) : data;
+      const clean = arr.filter(p => p && p.no && p.desc && p.wt > 0)
+        .map(p => ({no:String(p.no),cat:p.cat||"Custom",desc:String(p.desc),wt:parseFloat(p.wt)}));
+      saveCustomProfiles(clean);
+      refreshCustomList();
+      toast(`Imported successfully (${clean.length} total)`);
+    } catch(err){
+      toast("Invalid JSON file");
+    }
+  };
+  reader.readAsText(f);
+  $("importFile").value = "";
+});
+
+$("btnClearAll").addEventListener("click",()=>{
+  const arr = loadCustomProfiles();
+  if(!arr.length){ toast("No custom profiles to delete"); return; }
+  if(!confirm(`Delete all ${arr.length} custom profiles? This cannot be undone (consider Export first).`)) return;
+  saveCustomProfiles([]);
+  refreshCustomList();
+  toast("All custom profiles deleted");
+});
+
+/* ============ Suppliers ============ */
+const LS_SUPPLIERS = "lpo_suppliers";
+const LS_ACTIVE_SUPPLIER = "lpo_active_supplier";
+
+const DEFAULT_SUPPLIERS = [
+  {
+    id: "arexco",
+    label: "Arabian Extrusions Factory (AREXCO)",
+    name: "M/s Arabian Extrusions Factory, Umm Al Quwain",
+    contact: "Mr. Sheikh Nabi",
+    phone: "050-6959323",
+    email: "Nabi@arexco.ae"
+  }
+];
+
+function loadSuppliers(){
+  try{
+    const data = JSON.parse(localStorage.getItem(LS_SUPPLIERS) || "null");
+    if(Array.isArray(data) && data.length) return data;
+  }catch(e){}
+  localStorage.setItem(LS_SUPPLIERS, JSON.stringify(DEFAULT_SUPPLIERS));
+  return DEFAULT_SUPPLIERS.slice();
+}
+function saveSuppliers(arr){
+  localStorage.setItem(LS_SUPPLIERS, JSON.stringify(arr));
+}
+
+const supPicker = $("supplierPicker");
+const supManage = $("supplierManage");
+
+function renderSupplierPicker(){
+  const arr = loadSuppliers();
+  const active = localStorage.getItem(LS_ACTIVE_SUPPLIER) || arr[0].id;
+  supPicker.innerHTML = arr.map(s =>
+    `<option value="${s.id}"${s.id===active?" selected":""}>${s.label}</option>`
+  ).join("");
+  loadSupplierIntoFields(active);
+}
+
+function loadSupplierIntoFields(id){
+  const s = loadSuppliers().find(x => x.id === id);
+  if(!s) return;
+  $("sup_name").value = s.name || "";
+  $("sup_contact").value = s.contact || "";
+  $("sup_phone").value = s.phone || "";
+  $("sup_email").value = s.email || "";
+  localStorage.setItem(LS_ACTIVE_SUPPLIER, id);
+}
+
+supPicker.addEventListener("change",()=>{
+  loadSupplierIntoFields(supPicker.value);
+});
+
+$("btnSaveSupplier").addEventListener("click",()=>{
+  const name = $("sup_name").value.trim();
+  if(!name){ toast("Enter the Messrs/company name first"); return; }
+  const defaultLabel = name.replace(/^M\/s\s+/i,"").split(",")[0].trim();
+  const label = prompt("Save this supplier as (short label for the dropdown):", defaultLabel);
+  if(label === null || !label.trim()) return;
+  const arr = loadSuppliers();
+  const id = "sup_" + Date.now();
+  arr.push({
+    id, label: label.trim(),
+    name,
+    contact: $("sup_contact").value.trim(),
+    phone: $("sup_phone").value.trim(),
+    email: $("sup_email").value.trim()
+  });
+  saveSuppliers(arr);
+  localStorage.setItem(LS_ACTIVE_SUPPLIER, id);
+  renderSupplierPicker();
+  toast(`Saved supplier "${label.trim()}"`);
+});
+
+$("btnManageSuppliers").addEventListener("click",()=>{
+  supManage.classList.toggle("open");
+  if(supManage.classList.contains("open")) renderSupplierManage();
+});
+
+function renderSupplierManage(){
+  const arr = loadSuppliers();
+  if(!arr.length){
+    supManage.innerHTML = '<div style="text-align:center;color:#999;padding:8px">No suppliers saved</div>';
+    return;
+  }
+  supManage.innerHTML = `
+    <table>
+      <thead><tr><th>Label</th><th>Messrs</th><th>Contact</th><th>Phone</th><th>Email</th><th></th></tr></thead>
+      <tbody>
+        ${arr.map(s=>`
+          <tr>
+            <td><strong>${s.label}</strong></td>
+            <td>${s.name||""}</td>
+            <td>${s.contact||""}</td>
+            <td>${s.phone||""}</td>
+            <td>${s.email||""}</td>
+            <td><button class="rm" data-id="${s.id}" title="Remove">×</button></td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+  supManage.querySelectorAll(".rm").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const id = b.dataset.id;
+      const arr2 = loadSuppliers();
+      const s = arr2.find(x=>x.id===id);
+      if(!s) return;
+      if(arr2.length <= 1){ toast("Can't delete the only supplier"); return; }
+      if(!confirm(`Delete supplier "${s.label}"?`)) return;
+      const newArr = arr2.filter(x=>x.id!==id);
+      saveSuppliers(newArr);
+      if(localStorage.getItem(LS_ACTIVE_SUPPLIER) === id){
+        localStorage.setItem(LS_ACTIVE_SUPPLIER, newArr[0].id);
+      }
+      renderSupplierPicker();
+      renderSupplierManage();
+      toast("Supplier removed");
+    });
+  });
+}
+
+renderSupplierPicker();
+
+/* ============ Print prep — fix column overflow ============ */
+function preparePrintCells(){
+  /* Mark rows with no Section No. AND no Description as empty (hidden in print) */
+  document.querySelectorAll("#itemsBody tr").forEach(tr => {
+    const no = (tr.querySelector(".section-input")?.value || "").trim();
+    const desc = (tr.querySelector(".desc-input")?.value || "").trim();
+    if(!no && !desc) tr.classList.add("empty-row");
+  });
+  /* Replace each input/select in the items table with a wrap-able text span */
+  document.querySelectorAll("#itemsTable tbody input, #itemsTable tbody select").forEach(el => {
+    let val;
+    if(el.tagName === "SELECT"){
+      const opt = el.options[el.selectedIndex];
+      val = opt ? (opt.value || "") : "";
+    } else {
+      val = el.value || "";
+    }
+    const span = document.createElement("span");
+    span.className = "print-only-text";
+    span.textContent = val;
+    el.parentNode.insertBefore(span, el);
+  });
+}
+function restoreAfterPrint(){
+  document.querySelectorAll(".print-only-text").forEach(s => s.remove());
+  document.querySelectorAll("#itemsBody tr.empty-row").forEach(tr => tr.classList.remove("empty-row"));
+}
+window.addEventListener("beforeprint", preparePrintCells);
+window.addEventListener("afterprint", restoreAfterPrint);
+
+/* ============ Init ============ */
+for(let i=0;i<3;i++) makeRow();
+</script>
+
+</body>
+</html>

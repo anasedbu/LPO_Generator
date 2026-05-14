@@ -1,0 +1,16 @@
+# OS / editor metadata
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local backups / exports
+*.bak
+lpo-custom-profiles-*.json
